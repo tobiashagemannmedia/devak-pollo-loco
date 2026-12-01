@@ -1,12 +1,28 @@
 let canvas;
 let world;
+let startScreen;
 let keyboard = new Keyboard();
 
-function init() {
-    canvas = document.getElementById('canvas');
+function drawStartScreen(){
+    const ctx = canvas.getContext('2d');
+    startScreen.draw(ctx);
+}
+
+function startGame() {
+    // Prevent a second world from being created on another click
+    canvas.removeEventListener('click', startGame);
+    initLevel();
     world = new World(canvas, keyboard);
 
     console.log('My Character is', world.character);
+}
+
+function init() {
+    canvas = document.getElementById('canvas');
+    startScreen = new StartScreen();
+    // Draw only after the image has loaded, otherwise the canvas stays empty
+    startScreen.img.addEventListener('load', drawStartScreen);
+    canvas.addEventListener('click', startGame);
 };
 
 window.addEventListener("keydown", (e) => {
