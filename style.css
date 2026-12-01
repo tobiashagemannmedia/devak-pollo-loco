@@ -30,6 +30,65 @@ canvas {
     display: block;
 }
 
+/* Fullscreen ---------- */
+.canvas-wrapper {
+    position: relative;
+}
+
+.fullscreen-btn {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 2px solid #3b1a05;
+    border-radius: 8px;
+    background-color: rgba(255, 244, 214, 0.8);
+    color: #3b1a05;
+    box-shadow: 0 0 8px #fff4d6;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.fullscreen-btn:hover {
+    transform: scale(1.1);
+    background-color: #fff4d6;
+}
+
+.fullscreen-btn svg {
+    width: 24px;
+    height: 24px;
+}
+
+.icon-exit {
+    display: none;
+}
+
+#fullscreen:fullscreen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: black;
+}
+
+/* Scale canvas to the largest size that keeps the 3:2 ratio (720x480) */
+#fullscreen:fullscreen canvas {
+    width: min(100vw, 150vh);
+    height: auto;
+}
+
+#fullscreen:fullscreen .icon-enter {
+    display: none;
+}
+
+#fullscreen:fullscreen .icon-exit {
+    display: block;
+}
+
 .instructions {
     display: flex;
     justify-content: space-between;
