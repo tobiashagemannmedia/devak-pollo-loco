@@ -64,36 +64,38 @@ class Character extends MovableObject {
     }
 
     animate() {
+        setStoppableInterval(this.moveCharacter.bind(this), 1000 / 60);
+        setStoppableInterval(this.playCharacterAnimation.bind(this), 100);
+    }
 
-        setStoppableInterval(() => {
-            this.moveCharacter();
-        }, 1000 / 60);
+    /**
+     * Order matters: dead > hurt > jumping > walking.
+     */
+    playCharacterAnimation() {
+        if (this.isDead()) {
+            this.playAnimation(this.IMAGES_DEAD);
+        } else if (this.isHurt()) {
+            this.playAnimation(this.IMAGES_HURT);
+        } else if (this.isAboveGround()) {
+            this.playAnimation(this.IMAGES_JUMPING);
+        } else if (this.isWalking()) {
+            this.playAnimation(this.IMAGES_WALKING);
+        }
+    }
 
-        setStoppableInterval(() => {
-            if (this.isDead()) {
-                this.playAnimation(this.IMAGES_DEAD);
-            } else if (this.isHurt()) {
-                this.playAnimation(this.IMAGES_HURT);
-            } else if (this.isAboveGround()) {
-                this.playAnimation(this.IMAGES_JUMPING);
-            } else {
-                if (this.world.keyboard.RIGHT || this.world.keyboard.LEFT) {
-                    // Walk animation
-                    this.playAnimation(this.IMAGES_WALKING);
-                }
-            }
-        }, 100)
+    isWalking() {
+        return this.world.keyboard.RIGHT || this.world.keyboard.LEFT;
     }
 
     moveCharacter() {
-        this.moveCharacterRight;
-        this.moveCharacterLeft;
-        this.moveCharacterJump;
+        this.walking_sound.pause();
+        this.moveCharacterRight();
+        this.moveCharacterLeft();
+        this.moveCharacterJump();
         this.world.camera_x = -this.x + 100;
     }
 
     moveCharacterRight() {
-        this.walking_sound.pause();
         if (this.world.keyboard.RIGHT && this.x < this.world.level.level_end_x) {
             this.moveRight();
             this.otherDirection = false;
