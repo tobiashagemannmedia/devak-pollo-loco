@@ -68,9 +68,6 @@ class Character extends MovableObject {
         setStoppableInterval(this.playCharacterAnimation.bind(this), 100);
     }
 
-    /**
-     * Order matters: dead > hurt > jumping > walking.
-     */
     playCharacterAnimation() {
         if (this.isDead()) {
             this.playAnimation(this.IMAGES_DEAD);

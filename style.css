@@ -21,6 +21,7 @@ body {
 h1 {
     font-family: 'Zabars', sans-serif;
     font-size: 64px;
+    letter-spacing: 0.08em;
     color: #3b1a05;
     text-shadow: 0 0 4px #fff4d6, 0 0 12px #fff4d6;
 }
@@ -88,6 +89,7 @@ canvas {
     padding: 8px 40px;
     font-family: 'Zabars', sans-serif;
     font-size: 36px;
+    letter-spacing: 0.08em;
     color: #3b1a05;
     background-color: rgba(255, 244, 214, 0.85);
     border: 3px solid #3b1a05;
@@ -138,6 +140,8 @@ canvas {
 .instructions p {
     font-family: 'Zabars', sans-serif;
     font-size: 22px;
+    letter-spacing: 0.06em;
+    word-spacing: 0.2em;
     color: #3b1a05;
     text-shadow: 0 0 4px #fff4d6, 0 0 8px #fff4d6;
 }

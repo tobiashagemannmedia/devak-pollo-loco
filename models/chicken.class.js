@@ -34,9 +34,6 @@ class Chicken extends MovableObject {
         }, 100);
     };
 
-    /**
-     * Kills the chicken: stops walking, shows the dead image and plays the squawk.
-     */
     die() {
         this.energy = 0;
         this.loadImage(this.IMAGE_DEAD);
