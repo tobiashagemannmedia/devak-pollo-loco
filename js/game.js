@@ -9,8 +9,8 @@ function drawStartScreen() {
 }
 
 function startGame() {
-    // Prevent a second world from being created on another click
-    canvas.removeEventListener('click', startGame);
+    // Hide the start button so no second world can be created
+    document.getElementById('startBtn').classList.add('d-none');
     initLevel();
     world = new World(canvas, keyboard);
 
@@ -22,9 +22,53 @@ function init() {
     startScreen = new StartScreen();
     // Draw only after the image has loaded, otherwise the canvas stays empty
     startScreen.img.addEventListener('load', drawStartScreen);
-    canvas.addEventListener('click', startGame);
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    document.getElementById('soundBtn').addEventListener('click', toggleSound);
     document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscreen);
+    updateSoundButton();
 };
+
+/* ---------- Sound ---------- */
+let isMuted = loadMuteState();
+const allSounds = [];
+
+function loadMuteState() {
+    try {
+        return JSON.parse(localStorage.getItem('isMuted') || 'false');
+    } catch (error) {
+        return false;
+    }
+}
+
+/**
+ * Creates an Audio object that respects the current mute state.
+ * Use this for every sound in the game, e.g. createSound('assets/audio/jump.mp3')
+ * @param {string} path
+ * @returns {HTMLAudioElement}
+ */
+function createSound(path) {
+    const sound = new Audio(path);
+    sound.muted = isMuted;
+    allSounds.push(sound);
+    return sound;
+}
+
+function applyMuteState(sound) {
+    sound.muted = isMuted;
+}
+
+function toggleSound(event) {
+    // Remove focus, otherwise pressing Space (jump) would trigger the button again
+    event.currentTarget.blur();
+    isMuted = !isMuted;
+    localStorage.setItem('isMuted', JSON.stringify(isMuted));
+    allSounds.forEach(applyMuteState);
+    updateSoundButton();
+}
+
+function updateSoundButton() {
+    document.getElementById('soundBtn').classList.toggle('muted', isMuted);
+}
 
 window.addEventListener("keydown", (e) => {
     if (e.keyCode == 39) {

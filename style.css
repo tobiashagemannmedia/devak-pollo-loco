@@ -35,10 +35,15 @@ canvas {
     position: relative;
 }
 
-.fullscreen-btn {
+.canvas-controls {
     position: absolute;
     right: 12px;
     bottom: 12px;
+    display: flex;
+    gap: 8px;
+}
+
+.control-btn {
     width: 40px;
     height: 40px;
     display: flex;
@@ -54,17 +59,50 @@ canvas {
     transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
-.fullscreen-btn:hover {
+.control-btn:hover {
     transform: scale(1.1);
     background-color: #fff4d6;
 }
 
-.fullscreen-btn svg {
+.control-btn svg {
     width: 24px;
     height: 24px;
 }
 
-.icon-exit {
+.icon-exit,
+.icon-sound-off,
+.sound-btn.muted .icon-sound-on {
+    display: none;
+}
+
+.sound-btn.muted .icon-sound-off {
+    display: block;
+}
+
+/* Start button ---------- */
+.start-btn {
+    position: absolute;
+    left: 50%;
+    bottom: 32px;
+    transform: translateX(-50%);
+    padding: 8px 40px;
+    font-family: 'Zabars', sans-serif;
+    font-size: 36px;
+    color: #3b1a05;
+    background-color: rgba(255, 244, 214, 0.85);
+    border: 3px solid #3b1a05;
+    border-radius: 12px;
+    box-shadow: 0 0 12px #fff4d6;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.start-btn:hover {
+    transform: translateX(-50%) scale(1.08);
+    background-color: #fff4d6;
+}
+
+.d-none {
     display: none;
 }
 
