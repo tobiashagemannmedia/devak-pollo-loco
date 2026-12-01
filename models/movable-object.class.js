@@ -17,6 +17,10 @@ class MovableObject extends DrawableObject {
 
     applyGravity() {
         setStoppableInterval(() => {
+            // When dead, applyDeadGravity() takes over, otherwise both would pull at once
+            if (this.isDead()) {
+                return;
+            }
             if (this.isAboveGround() || this.speedY > 0) {
                 this.y -= this.speedY;
                 this.speedY -= this.acceleration;
@@ -24,11 +28,18 @@ class MovableObject extends DrawableObject {
         }, 1000 / 25);
     }
 
+    applyDeadGravity() {
+        setStoppableInterval(() => { 
+                this.y -= this.speedY;
+                this.speedY -= this.acceleration;
+        }, 1000 / 25);
+    }
+
     isAboveGround() {
-        if(this instanceof ThrowableObject) {
+        if (this instanceof ThrowableObject) {
             return true;
         } else {
-        return this.y < 185;
+            return this.y < 185;
         }
     }
 

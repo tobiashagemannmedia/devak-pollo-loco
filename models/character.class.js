@@ -14,47 +14,48 @@ class Character extends MovableObject {
     }
 
     IMAGES_WALKING = [
-        '../assets/img/2_character_pepe/2_walk/W-21.png',
-        '../assets/img/2_character_pepe/2_walk/W-22.png',
-        '../assets/img/2_character_pepe/2_walk/W-23.png',
-        '../assets/img/2_character_pepe/2_walk/W-24.png',
-        '../assets/img/2_character_pepe/2_walk/W-25.png',
-        '../assets/img/2_character_pepe/2_walk/W-26.png'
+        'assets/img/2_character_pepe/2_walk/W-21.png',
+        'assets/img/2_character_pepe/2_walk/W-22.png',
+        'assets/img/2_character_pepe/2_walk/W-23.png',
+        'assets/img/2_character_pepe/2_walk/W-24.png',
+        'assets/img/2_character_pepe/2_walk/W-25.png',
+        'assets/img/2_character_pepe/2_walk/W-26.png'
     ];
 
     IMAGES_JUMPING = [
-        '../assets/img/2_character_pepe/3_jump/J-31.png',
-        '../assets/img/2_character_pepe/3_jump/J-32.png',
-        '../assets/img/2_character_pepe/3_jump/J-33.png',
-        '../assets/img/2_character_pepe/3_jump/J-34.png',
-        '../assets/img/2_character_pepe/3_jump/J-35.png',
-        '../assets/img/2_character_pepe/3_jump/J-36.png',
-        '../assets/img/2_character_pepe/3_jump/J-37.png',
-        '../assets/img/2_character_pepe/3_jump/J-38.png',
-        '../assets/img/2_character_pepe/3_jump/J-39.png'
+        'assets/img/2_character_pepe/3_jump/J-31.png',
+        'assets/img/2_character_pepe/3_jump/J-32.png',
+        'assets/img/2_character_pepe/3_jump/J-33.png',
+        'assets/img/2_character_pepe/3_jump/J-34.png',
+        'assets/img/2_character_pepe/3_jump/J-35.png',
+        'assets/img/2_character_pepe/3_jump/J-36.png',
+        'assets/img/2_character_pepe/3_jump/J-37.png',
+        'assets/img/2_character_pepe/3_jump/J-38.png',
+        'assets/img/2_character_pepe/3_jump/J-39.png'
     ];
 
     IMAGES_DEAD = [
-        '../assets/img/2_character_pepe/5_dead/D-51.png',
-        '../assets/img/2_character_pepe/5_dead/D-52.png',
-        '../assets/img/2_character_pepe/5_dead/D-53.png',
-        '../assets/img/2_character_pepe/5_dead/D-54.png',
-        '../assets/img/2_character_pepe/5_dead/D-55.png',
-        '../assets/img/2_character_pepe/5_dead/D-56.png',
-        '../assets/img/2_character_pepe/5_dead/D-57.png',
+        'assets/img/2_character_pepe/5_dead/D-51.png',
+        'assets/img/2_character_pepe/5_dead/D-52.png',
+        'assets/img/2_character_pepe/5_dead/D-53.png',
+        'assets/img/2_character_pepe/5_dead/D-54.png',
+        'assets/img/2_character_pepe/5_dead/D-55.png',
+        'assets/img/2_character_pepe/5_dead/D-56.png',
+        'assets/img/2_character_pepe/5_dead/D-57.png',
     ];
 
     IMAGES_HURT = [
-        '../assets/img/2_character_pepe/4_hurt/H-41.png',
-        '../assets/img/2_character_pepe/4_hurt/H-42.png',
-        '../assets/img/2_character_pepe/4_hurt/H-43.png'
+        'assets/img/2_character_pepe/4_hurt/H-41.png',
+        'assets/img/2_character_pepe/4_hurt/H-42.png',
+        'assets/img/2_character_pepe/4_hurt/H-43.png'
     ];
 
     world;
     currentImage = 0;
+    deadFallStarted = false;
 
     constructor() {
-        super().loadImage('../assets/img/2_character_pepe/2_walk/W-21.png');
+        super().loadImage('assets/img/2_character_pepe/2_walk/W-21.png');
         this.loadImages(this.IMAGES_WALKING);
         this.loadImages(this.IMAGES_JUMPING);
         this.loadImages(this.IMAGES_DEAD);
@@ -71,6 +72,7 @@ class Character extends MovableObject {
     playCharacterAnimation() {
         if (this.isDead()) {
             this.playAnimation(this.IMAGES_DEAD);
+            this.startDeadFall();
         } else if (this.isHurt()) {
             this.playAnimation(this.IMAGES_HURT);
         } else if (this.isAboveGround()) {
@@ -80,12 +82,29 @@ class Character extends MovableObject {
         }
     }
 
+    /**
+     * Small jump up, then Pepe falls through the ground.
+     * The flag makes sure the fall interval is started only once.
+     */
+    startDeadFall() {
+        if (this.deadFallStarted) {
+            return;
+        }
+        this.deadFallStarted = true;
+        this.speedY = 20;
+        this.applyDeadGravity();
+    }
+
     isWalking() {
         return this.world.keyboard.RIGHT || this.world.keyboard.LEFT;
     }
 
     moveCharacter() {
         this.walking_sound.pause();
+        // A dead character can't walk or jump anymore
+        if (this.isDead()) {
+            return;
+        }
         this.moveCharacterRight();
         this.moveCharacterLeft();
         this.moveCharacterJump();
