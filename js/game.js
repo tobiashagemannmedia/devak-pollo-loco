@@ -160,12 +160,26 @@ function setStoppableInterval(fn, time){
 let i = 1;
 
 function stopGame() {
-    // Prevent a second world from being created on another click
-    canvas.removeEventListener('click', startGame);
+    // Stop everything of the old world first, otherwise the new world's intervals would be cleared too
+    intervalIds.forEach(clearInterval);
+    intervalIds = [];
+    stopAllSounds();
     initLevel();
     world = new World(canvas, keyboard);
-    intervalIds.forEach(clearInterval);
     console.log('My Character is', world.character);
+}
+
+/**
+ * Stops all sounds and forgets them, so the new world starts with fresh sounds only.
+ */
+function stopAllSounds() {
+    allSounds.forEach(stopSound);
+    allSounds.length = 0;
+}
+
+function stopSound(sound) {
+    sound.pause();
+    sound.currentTime = 0;
 }
 
 /* Switch between fullscreen and normal mode */
