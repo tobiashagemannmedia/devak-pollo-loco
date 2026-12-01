@@ -39,5 +39,4 @@ class Chicken extends MovableObject {
         this.loadImage(this.IMAGE_DEAD);
         playSound(this.dead_sound);
     }
-
 }
