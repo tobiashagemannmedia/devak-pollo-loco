@@ -14,21 +14,31 @@ body {
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    min-height: 100vh;
+    /* dvh = visible height on mobile (without browser bar), avoids a scrollbar */
+    min-height: 100dvh;
     margin: 0;
+}
+
+/* All buttons show the hand cursor */
+button {
+    cursor: pointer;
 }
 
 h1 {
     font-family: 'Zabars', sans-serif;
     font-size: 64px;
     letter-spacing: 0.08em;
+    margin: 16px 0;
     color: #3b1a05;
     text-shadow: 0 0 4px #fff4d6, 0 0 12px #fff4d6;
 }
 
+/* Largest size that fits next to heading + instructions (170px) and keeps the 3:2 ratio */
 canvas {
     background-color: black;
     display: block;
+    width: min(720px, 100vw, calc((100dvh - 170px) * 1.5));
+    height: auto;
 }
 
 /* Fullscreen ---------- */
@@ -56,7 +66,6 @@ canvas {
     background-color: rgba(255, 244, 214, 0.8);
     color: #3b1a05;
     box-shadow: 0 0 8px #fff4d6;
-    cursor: pointer;
     transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
@@ -95,7 +104,6 @@ canvas {
     border: 3px solid #3b1a05;
     border-radius: 12px;
     box-shadow: 0 0 12px #fff4d6;
-    cursor: pointer;
     transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
@@ -106,6 +114,81 @@ canvas {
 
 .d-none {
     display: none;
+}
+
+/* Touch controls ---------- */
+.touch-controls {
+    display: none;
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    justify-content: space-between;
+    /* Container lets touches through, only the buttons react */
+    pointer-events: none;
+}
+
+.touch-group {
+    display: flex;
+    gap: 12px;
+}
+
+.touch-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    pointer-events: auto;
+    /* No zoom, text selection or long-press menu while tapping */
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.touch-btn svg {
+    width: 28px;
+    height: 28px;
+}
+
+.touch-btn:active {
+    transform: scale(0.92);
+    background-color: #fff4d6;
+}
+
+/* Rotate hint ---------- */
+.rotate-hint {
+    display: none;
+}
+
+.rotate-hint p {
+    font-family: 'Zabars', sans-serif;
+    font-size: 32px;
+    letter-spacing: 0.08em;
+    text-align: center;
+    /* Without max-width the text won't wrap inside the centered flex column */
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 0 16px;
+    text-shadow: 0 0 4px #fff4d6, 0 0 12px #fff4d6;
+}
+
+.rotate-icon {
+    width: 96px;
+    height: 96px;
+    filter: drop-shadow(0 0 6px #fff4d6);
+    animation: rotate-device 2.5s ease-in-out infinite;
+}
+
+@keyframes rotate-device {
+    0%, 20% {
+        transform: rotate(0deg);
+    }
+    50%, 70% {
+        transform: rotate(-90deg);
+    }
+    100% {
+        transform: rotate(0deg);
+    }
 }
 
 #fullscreen:fullscreen {
@@ -143,24 +226,60 @@ canvas {
     letter-spacing: 0.06em;
     word-spacing: 0.2em;
     color: #3b1a05;
+    margin: 12px 0;
     text-shadow: 0 0 4px #fff4d6, 0 0 8px #fff4d6;
 }
 
-/* Smartphones --------- */
-@media only screen and (max-width: 720px) {
+/* Tablet / phone (or any touch device, e.g. iPad in landscape) ---------- */
+@media only screen and (max-width: 1024px), (pointer: coarse) {
+    .touch-controls {
+        display: flex;
+    }
+
+    /* Sound / fullscreen move up to make room for the touch buttons */
+    .canvas-controls {
+        top: 12px;
+        bottom: auto;
+    }
+
+    /* Keyboard instructions are useless on touch devices */
+    .instructions {
+        display: none;
+    }
+
+    /* Only the heading (120px) has to fit next to the canvas now */
     canvas {
-        width: 100%;
+        width: min(720px, 100vw, calc((100dvh - 120px) * 1.5));
     }
 }
 
-/* Smartphones ---------- */
+/* Small height, e.g. phone in landscape: canvas uses the full height ---------- */
 @media only screen and (max-height: 480px) {
-    canvas{
-        height: 100vh;
+    canvas {
+        width: min(100vw, 150dvh);
     }
 
     h1,
     .instructions {
         display: none;
+    }
+}
+
+/* Tablet / phone in portrait: hide the game and show the rotate hint ---------- */
+@media only screen and (orientation: portrait) and (max-width: 1024px),
+    only screen and (orientation: portrait) and (pointer: coarse) {
+    body > *:not(.rotate-hint) {
+        display: none;
+    }
+
+    .rotate-hint {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        color: #3b1a05;
     }
 }

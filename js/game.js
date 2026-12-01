@@ -26,7 +26,41 @@ function init() {
     document.getElementById('soundBtn').addEventListener('click', toggleSound);
     document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscreen);
     updateSoundButton();
+    initTouchControls();
 };
+
+/* ---------- Touch controls ---------- */
+function initTouchControls() {
+    const touchButtons = document.querySelectorAll('.touch-btn');
+    for (const button of touchButtons) {
+        // Pointer events work for finger, mouse and pen alike
+        button.addEventListener('pointerdown', handleTouchStart);
+        button.addEventListener('pointerup', handleTouchEnd);
+        button.addEventListener('pointercancel', handleTouchEnd);
+        // Release the key when the finger / mouse slides off the button
+        button.addEventListener('pointerleave', handleTouchEnd);
+        // No long-press menu on Android
+        button.addEventListener('contextmenu', preventDefaultAction);
+    }
+}
+
+/**
+ * Sets the keyboard flag stored in data-key, e.g. data-key="LEFT" -> keyboard.LEFT = true
+ * @param {PointerEvent} event
+ */
+function handleTouchStart(event) {
+    // Prevent text selection and focus while tapping
+    event.preventDefault();
+    keyboard[event.currentTarget.dataset.key] = true;
+}
+
+function handleTouchEnd(event) {
+    keyboard[event.currentTarget.dataset.key] = false;
+}
+
+function preventDefaultAction(event) {
+    event.preventDefault();
+}
 
 /* ---------- Sound ---------- */
 let isMuted = loadMuteState();

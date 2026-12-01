@@ -32,6 +32,39 @@
         <div class="canvas-wrapper">
             <canvas id="canvas" width="720" height="480"></canvas>
             <button id="startBtn" class="start-btn">Start</button>
+            <!-- Touch controls, only visible on tablet / phone size -->
+            <div class="touch-controls">
+                <div class="touch-group">
+                    <button class="control-btn touch-btn" data-key="LEFT" aria-label="Nach links laufen">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 5l-7 7 7 7" />
+                        </svg>
+                    </button>
+                    <button class="control-btn touch-btn" data-key="RIGHT" aria-label="Nach rechts laufen">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="touch-group">
+                    <button class="control-btn touch-btn" data-key="SPACE" aria-label="Springen">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 19V5M5 12l7-7 7 7" />
+                        </svg>
+                    </button>
+                    <button class="control-btn touch-btn" data-key="D" aria-label="Flasche werfen">
+                        <!-- Bottle icon -->
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10 2h4M10.5 2v5L8 10.5V21a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V10.5L13.5 7V2" />
+                            <path d="M8 14h8" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
             <div class="canvas-controls">
                 <button id="soundBtn" class="control-btn sound-btn" aria-label="Sound an/aus" title="Sound an/aus">
                     <!-- Speaker with waves (shown when sound is on) -->
@@ -67,6 +100,16 @@
         <p>Arrows Left/Right = Walk</p>
         <p>Space = Jump</p>
         <p>D = Throw Tabasco</p>
+    </div>
+
+    <!-- Shown on tablet / phone in portrait mode instead of the game -->
+    <div class="rotate-hint">
+        <svg class="rotate-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="7" y="2" width="10" height="20" rx="2" />
+            <path d="M11 18h2" />
+        </svg>
+        <p>Turn your device to play</p>
     </div>
 </body>
 
