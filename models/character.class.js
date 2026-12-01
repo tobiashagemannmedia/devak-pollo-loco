@@ -3,7 +3,8 @@ class Character extends MovableObject {
     height = 230;
     y = 80;
     speed = 10;
-    walking_sound = new Audio('../assets/audio/running.mp3');
+    walking_sound = createSound('assets/audio/walking.m4a');
+    jump_sound = createSound('assets/audio/jump.m4a');
 
     offset = {
         top: 120,
@@ -65,24 +66,7 @@ class Character extends MovableObject {
     animate() {
 
         setStoppableInterval(() => {
-            this.walking_sound.pause();
-            if (this.world.keyboard.RIGHT && this.x < this.world.level.level_end_x) {
-                this.moveRight();
-                this.otherDirection = false;
-                this.walking_sound.play();
-            }
-
-            if (this.world.keyboard.LEFT && this.x > 0) {
-                this.moveLeft();
-                this.otherDirection = true;
-                this.walking_sound.play();
-            }
-
-            if (this.world.keyboard.SPACE && !this.isAboveGround()) {
-                this.jump();
-            }
-
-            this.world.camera_x = -this.x + 100;
+            this.moveCharacter();
         }, 1000 / 60);
 
         setStoppableInterval(() => {
@@ -94,7 +78,6 @@ class Character extends MovableObject {
                 this.playAnimation(this.IMAGES_JUMPING);
             } else {
                 if (this.world.keyboard.RIGHT || this.world.keyboard.LEFT) {
-
                     // Walk animation
                     this.playAnimation(this.IMAGES_WALKING);
                 }
@@ -102,4 +85,34 @@ class Character extends MovableObject {
         }, 100)
     }
 
+    moveCharacter() {
+        this.moveCharacterRight;
+        this.moveCharacterLeft;
+        this.moveCharacterJump;
+        this.world.camera_x = -this.x + 100;
+    }
+
+    moveCharacterRight() {
+        this.walking_sound.pause();
+        if (this.world.keyboard.RIGHT && this.x < this.world.level.level_end_x) {
+            this.moveRight();
+            this.otherDirection = false;
+            this.walking_sound.play();
+        }
+    }
+
+    moveCharacterLeft() {
+        if (this.world.keyboard.LEFT && this.x > 0) {
+            this.moveLeft();
+            this.otherDirection = true;
+            this.walking_sound.play();
+        }
+    }
+
+    moveCharacterJump() {
+        if (this.world.keyboard.SPACE && !this.isAboveGround()) {
+            this.jump();
+            playSound(this.jump_sound);
+        }
+    }
 }

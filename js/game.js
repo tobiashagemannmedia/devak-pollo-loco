@@ -53,6 +53,16 @@ function createSound(path) {
     return sound;
 }
 
+/**
+ * Plays a sound from the beginning, even if it is still running.
+ * Use this for short one-shot effects like jump or throw.
+ * @param {HTMLAudioElement} sound
+ */
+function playSound(sound) {
+    sound.currentTime = 0;
+    sound.play();
+}
+
 function applyMuteState(sound) {
     sound.muted = isMuted;
 }
