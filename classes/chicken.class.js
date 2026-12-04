@@ -7,8 +7,8 @@ class Chicken extends MovableObject {
     y = 340;
     hitSound = createSound('assets/audio/chicken_hit.m4a');
     deadSound = createSound('assets/audio/chicken_dead.m4a');
-    /** Energy the character loses per collision check (every 100 ms) while touching the chicken. */
-    contactDamage = 5;
+    /** Energy the character loses per hit, 4 hits are deadly. */
+    contactDamage = 25;
 
     offset = {
         top: 5,

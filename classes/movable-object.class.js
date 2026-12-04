@@ -97,6 +97,49 @@ class MovableObject extends DrawableObject {
 
 
     /**
+     * Pushes this object with a small jump out of the other object's hitbox,
+     * to the side where its center is. If the level edge blocks that side,
+     * it is pushed to the other side instead, so it never gets stuck inside.
+     * @param {MovableObject} other - The object to get away from, e.g. the boss.
+     * @param {number} maxX - The highest allowed x position (end of the level).
+     */
+    pushAwayFrom(other, maxX) {
+        const pushLeft = this.getCenterX() < other.getCenterX();
+        this.x = pushLeft ? this.getXLeftOf(other) : this.getXRightOf(other);
+        if (this.x < 0 || this.x > maxX) {
+            this.x = pushLeft ? this.getXRightOf(other) : this.getXLeftOf(other);
+        }
+        this.speedY = 15;
+    }
+
+
+    /**
+     * @returns {number} Horizontal center of the object.
+     */
+    getCenterX() {
+        return this.x + this.width / 2;
+    }
+
+
+    /**
+     * @param {MovableObject} other - The object to stand next to.
+     * @returns {number} x position where this hitbox ends 20px left of the other hitbox.
+     */
+    getXLeftOf(other) {
+        return other.x + other.offset.left - this.width + this.offset.right - 20;
+    }
+
+
+    /**
+     * @param {MovableObject} other - The object to stand next to.
+     * @returns {number} x position where this hitbox starts 20px right of the other hitbox.
+     */
+    getXRightOf(other) {
+        return other.x + other.width - other.offset.right - this.offset.left + 20;
+    }
+
+
+    /**
      * Takes damage and remembers the time for the hurt animation.
      * @param {number} [damage=5] - Energy that is taken away.
      */

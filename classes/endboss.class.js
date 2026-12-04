@@ -12,8 +12,8 @@ class Endboss extends MovableObject {
     speed = 4;
     /** Start speed of a hop, grows with every hit. */
     hopSpeed = 20;
-    /** Energy the character loses when he touches the boss. */
-    contactDamage = 15;
+    /** Energy the character loses when he touches the boss, 3 hits are deadly. */
+    contactDamage = 35;
     attackDistance = 250;
     attackDuration = 800;
     attackCooldown = 2000;

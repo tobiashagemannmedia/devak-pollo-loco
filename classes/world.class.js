@@ -204,17 +204,28 @@ class World {
 
     /**
      * Damages the character and updates the health bar.
-     * The boss pushes the character away, so one touch costs his damage only once.
+     * The boss also pushes the living character out of his hitbox.
      * @param {MovableObject} enemy - The enemy that touched the character.
      */
     hitCharacter(enemy) {
         this.character.hit(enemy.contactDamage);
         this.statusBarHealth.setPercentage(this.character.energy);
         if (enemy instanceof Endboss) {
-            this.character.knockBack(enemy);
+            this.pushCharacterAwayFrom(enemy);
         } else {
             // play() without restart, so the cluck doesn't stutter while colliding
             startSound(enemy.hitSound);
+        }
+    }
+
+
+    /**
+     * Pushes the living character out of the enemy's hitbox, inside the level.
+     * @param {MovableObject} enemy - The enemy that hit the character.
+     */
+    pushCharacterAwayFrom(enemy) {
+        if (!this.character.isDead()) {
+            this.character.pushAwayFrom(enemy, this.level.levelEndX);
         }
     }
 

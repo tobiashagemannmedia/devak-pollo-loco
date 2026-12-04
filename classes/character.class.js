@@ -197,9 +197,14 @@ class Character extends MovableObject {
 
     /**
      * Takes damage, wakes Pepe up and lets him cry out.
+     * While the hurt animation runs (1 second), Pepe can't be hurt again.
+     * Without this, a touching enemy would take damage every 100 ms.
      * @param {number} [damage=5] - Energy that is taken away.
      */
     hit(damage = 5) {
+        if (this.isHurt()) {
+            return;
+        }
         super.hit(damage);
         this.lastActionTime = new Date().getTime();
         this.playHurtSound();
@@ -371,21 +376,6 @@ class Character extends MovableObject {
     isFallingOn(enemy) {
         const enemyTop = enemy.y + enemy.offset.top;
         return !this.isDead() && this.speedY < 0 && this.previousBottom <= enemyTop;
-    }
-
-
-    /**
-     * Pushes Pepe away from the enemy with a small jump, e.g. after a hit by the boss.
-     * Stays inside the level, a dead Pepe is not pushed anymore.
-     * @param {MovableObject} enemy - The enemy that hit Pepe.
-     */
-    knockBack(enemy) {
-        if (this.isDead()) {
-            return;
-        }
-        const direction = this.x < enemy.x ? -1 : 1;
-        this.x = Math.min(Math.max(this.x + direction * 150, 0), this.world.level.levelEndX);
-        this.speedY = 15;
     }
 
 
