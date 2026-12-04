@@ -204,12 +204,15 @@ class World {
 
     /**
      * Damages the character and updates the health bar.
+     * The boss pushes the character away, so one touch costs his damage only once.
      * @param {MovableObject} enemy - The enemy that touched the character.
      */
     hitCharacter(enemy) {
-        this.character.hit();
+        this.character.hit(enemy.contactDamage);
         this.statusBarHealth.setPercentage(this.character.energy);
-        if (enemy instanceof Chicken) {
+        if (enemy instanceof Endboss) {
+            this.character.knockBack(enemy);
+        } else {
             // play() without restart, so the cluck doesn't stutter while colliding
             startSound(enemy.hitSound);
         }

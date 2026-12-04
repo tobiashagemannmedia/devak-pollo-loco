@@ -1,6 +1,7 @@
 /**
  * Endboss: waits until the character comes close, then hops towards him.
- * Dies after 5 bottle hits.
+ * Attacks with a fast lunge when the character is near, gets faster with every hit
+ * and dies after 5 bottle hits.
  */
 class Endboss extends MovableObject {
     height = 400;
@@ -9,6 +10,14 @@ class Endboss extends MovableObject {
     y = 40;
     groundY = 40;
     speed = 4;
+    /** Start speed of a hop, grows with every hit. */
+    hopSpeed = 20;
+    /** Energy the character loses when he touches the boss. */
+    contactDamage = 15;
+    attackDistance = 250;
+    attackDuration = 800;
+    attackCooldown = 2000;
+    attackStartTime = 0;
     world;
     isActive = false;
     activationDistance = 500;
@@ -42,6 +51,17 @@ class Endboss extends MovableObject {
         'assets/img/4_enemie_boss_chicken/1_walk/G4.png'
     ];
 
+    IMAGES_ATTACK = [
+        'assets/img/4_enemie_boss_chicken/3_attack/G13.png',
+        'assets/img/4_enemie_boss_chicken/3_attack/G14.png',
+        'assets/img/4_enemie_boss_chicken/3_attack/G15.png',
+        'assets/img/4_enemie_boss_chicken/3_attack/G16.png',
+        'assets/img/4_enemie_boss_chicken/3_attack/G17.png',
+        'assets/img/4_enemie_boss_chicken/3_attack/G18.png',
+        'assets/img/4_enemie_boss_chicken/3_attack/G19.png',
+        'assets/img/4_enemie_boss_chicken/3_attack/G20.png'
+    ];
+
     IMAGES_HURT = [
         'assets/img/4_enemie_boss_chicken/4_hurt/G21.png',
         'assets/img/4_enemie_boss_chicken/4_hurt/G22.png',
@@ -62,6 +82,7 @@ class Endboss extends MovableObject {
         super().loadImage(this.IMAGES_ALERT[0]);
         this.loadImages(this.IMAGES_ALERT);
         this.loadImages(this.IMAGES_WALKING);
+        this.loadImages(this.IMAGES_ATTACK);
         this.loadImages(this.IMAGES_HURT);
         this.loadImages(this.IMAGES_DEAD);
         this.x = 2500;
@@ -82,6 +103,7 @@ class Endboss extends MovableObject {
     /**
      * Waits until the character comes close, then hops towards him.
      * Moves only while in the air, so it looks like hopping, not walking.
+     * On the ground it attacks with a lunge when the character is near enough.
      * The world is set by World.setWorld(), right after the level is created.
      */
     moveEndboss() {
@@ -92,11 +114,44 @@ class Endboss extends MovableObject {
         if (!this.isActive) {
             return;
         }
-        if (this.isAboveGround()) {
-            this.moveTowardsCharacter();
+        if (this.isAttacking()) {
+            this.moveTowardsCharacter(this.speed * 2.5);
+        } else if (this.isAboveGround()) {
+            this.moveTowardsCharacter(this.speed);
+        } else {
+            this.hopOrAttack();
+        }
+    }
+
+
+    /**
+     * Starts an attack if the character is near and the cooldown is over, otherwise hops.
+     */
+    hopOrAttack() {
+        if (this.canAttack()) {
+            this.attackStartTime = new Date().getTime();
+            this.currentImage = 0;
         } else {
             this.hop();
         }
+    }
+
+
+    /**
+     * @returns {boolean} True while the lunge of the last attack is running.
+     */
+    isAttacking() {
+        return new Date().getTime() - this.attackStartTime < this.attackDuration;
+    }
+
+
+    /**
+     * @returns {boolean} True if the character is near and the last attack is long enough ago.
+     */
+    canAttack() {
+        const distance = Math.abs(this.world.character.x - this.x);
+        const isCooledDown = new Date().getTime() - this.attackStartTime > this.attackCooldown;
+        return distance < this.attackDistance && isCooledDown;
     }
 
 
@@ -115,29 +170,30 @@ class Endboss extends MovableObject {
     /**
      * Moves one step towards the character.
      * The images look to the left, so they are mirrored when moving right.
+     * @param {number} step - Pixels per frame, bigger during an attack.
      */
-    moveTowardsCharacter() {
+    moveTowardsCharacter(step) {
         if (this.world.character.x < this.x) {
-            this.moveLeft();
+            this.x -= step;
             this.otherDirection = false;
         } else {
-            this.moveRight();
+            this.x += step;
             this.otherDirection = true;
         }
     }
 
 
     /**
-     * Starts a small jump.
+     * Starts a jump. hopSpeed grows with every hit, so the jumps get higher and longer.
      */
     hop() {
-        this.speedY = 20;
+        this.speedY = this.hopSpeed;
     }
 
 
     /**
      * A bottle hit takes 20 energy, so the boss dies after 5 hits.
-     * The boss clucks loudly when hit and screams when he dies.
+     * The boss clucks loudly when hit, gets angrier and screams when he dies.
      */
     hitByBottle() {
         this.hit(20);
@@ -145,7 +201,18 @@ class Endboss extends MovableObject {
             playSound(this.deadSound);
         } else {
             playSound(this.hitSound);
+            this.enrage();
         }
+    }
+
+
+    /**
+     * Makes the boss faster and lets him jump higher, so the fight gets harder towards the end.
+     * After 4 hits: speed 4 -> 7, hop speed 20 -> 26.
+     */
+    enrage() {
+        this.speed += 0.75;
+        this.hopSpeed += 1.5;
     }
 
 
@@ -157,6 +224,8 @@ class Endboss extends MovableObject {
             this.playDeadAnimation();
         } else if (this.isHurt()) {
             this.playAnimation(this.IMAGES_HURT);
+        } else if (this.isAttacking()) {
+            this.playAnimation(this.IMAGES_ATTACK);
         } else if (this.isActive) {
             this.playAnimation(this.IMAGES_WALKING);
         } else {

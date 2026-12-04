@@ -375,6 +375,21 @@ class Character extends MovableObject {
 
 
     /**
+     * Pushes Pepe away from the enemy with a small jump, e.g. after a hit by the boss.
+     * Stays inside the level, a dead Pepe is not pushed anymore.
+     * @param {MovableObject} enemy - The enemy that hit Pepe.
+     */
+    knockBack(enemy) {
+        if (this.isDead()) {
+            return;
+        }
+        const direction = this.x < enemy.x ? -1 : 1;
+        this.x = Math.min(Math.max(this.x + direction * 150, 0), this.world.level.levelEndX);
+        this.speedY = 15;
+    }
+
+
+    /**
      * Small bounce after landing on an enemy.
      */
     bounce() {
