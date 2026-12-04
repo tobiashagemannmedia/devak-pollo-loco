@@ -1,20 +1,30 @@
 /**
  * The running game: holds the level, the character and the status bars,
- * checks collisions and draws everything on the canvas.
+ * checks collisions, decides when the game is over and draws everything on the canvas.
  */
 class World {
     level = level1;
     character = new Character();
+    endboss;
     canvas;
     ctx;
     keyboard;
     cameraX = 0;
+    animationFrameId = 0;
     statusBarHealth = new StatusBarHealth();
     statusBarBottles = new StatusBarBottles();
+    statusBarCoins = new StatusBarCoins();
+    statusBarEndboss = new StatusBarEndboss();
     throwableObjects = [];
     maxBottles = this.level.bottles.length;
+    maxCoins = this.level.coins.length;
     lastThrow = 0;
     throwCooldown = 500;
+    /** Time when the end screen is shown, 0 while the game is still running. */
+    gameEndTime = 0;
+    /** Delay before the end screen, so the dead animation can be seen. */
+    endScreenDelay = 1500;
+    hasWon = false;
     throwSound = createSound('assets/audio/throw.m4a');
     ambientSound = createSound('assets/audio/chicken_ambient.m4a');
 
@@ -27,8 +37,8 @@ class World {
         this.ctx = canvas.getContext('2d');
         this.canvas = canvas;
         this.keyboard = keyboard;
-        this.draw();
         this.setWorld();
+        this.draw();
         this.run();
         this.playAmbientSound();
     }
@@ -53,6 +63,7 @@ class World {
         for (const enemy of this.level.enemies) {
             if (enemy instanceof Endboss) {
                 enemy.world = this;
+                this.endboss = enemy;
             }
         }
     }
@@ -68,11 +79,14 @@ class World {
 
 
     /**
-     * Checks that may run every 100 ms: damage and collecting bottles.
+     * Checks that may run every 100 ms.
      */
     runSlowChecks() {
         this.checkCollisions();
         this.checkCollectBottles();
+        this.checkCollectCoins();
+        this.removeFallenBottles();
+        this.checkGameEnd();
     }
 
 
@@ -88,19 +102,38 @@ class World {
 
 
     /**
-     * Throws a bottle if D is pressed, the character has ammo and the cooldown is over.
-     * The cooldown keeps a held key from throwing 60 bottles per second.
+     * Throws a bottle when D is pressed and throwing is allowed.
      */
     checkThrowObjects() {
-        if (!this.keyboard.D || this.character.bottles == 0 || this.isThrowCoolingDown()) {
+        if (!this.keyboard.D || !this.canThrow()) {
             return;
         }
-        const bottle = new ThrowableObject(this.character.x + 100, this.character.y + 130);
-        this.throwableObjects.push(bottle);
+        this.throwableObjects.push(this.createThrownBottle());
         this.character.bottles--;
         this.lastThrow = new Date().getTime();
         this.updateBottleBar();
         playSound(this.throwSound);
+    }
+
+
+    /**
+     * Creates a bottle in front of the character, in the direction he is looking.
+     * @returns {ThrowableObject} The thrown bottle.
+     */
+    createThrownBottle() {
+        const throwsLeft = this.character.otherDirection;
+        const x = throwsLeft ? this.character.x : this.character.x + 100;
+        return new ThrowableObject(x, this.character.y + 130, throwsLeft);
+    }
+
+
+    /**
+     * A dead character can't throw. The cooldown keeps a held key
+     * from throwing 60 bottles per second.
+     * @returns {boolean} True if the character is alive, has ammo and the cooldown is over.
+     */
+    canThrow() {
+        return !this.character.isDead() && this.character.bottles > 0 && !this.isThrowCoolingDown();
     }
 
 
@@ -113,21 +146,39 @@ class World {
 
 
     /**
-     * Picks up every bottle on the ground the character touches.
+     * Picks up the bottles on the ground the character touches.
      */
     checkCollectBottles() {
-        const collected = [];
-        for (const bottle of this.level.bottles) {
-            if (this.character.isColliding(bottle)) {
-                collected.push(bottle);
-            }
+        const collected = this.collectTouchedItems('bottles');
+        if (collected > 0) {
+            this.character.bottles += collected;
+            this.updateBottleBar();
         }
-        if (collected.length == 0) {
-            return;
+    }
+
+
+    /**
+     * Picks up the coins the character touches.
+     */
+    checkCollectCoins() {
+        const collected = this.collectTouchedItems('coins');
+        if (collected > 0) {
+            this.character.coins += collected;
+            this.statusBarCoins.setPercentage(this.character.coins / this.maxCoins * 100);
         }
-        this.level.bottles = this.level.bottles.filter(this.isNotInList.bind(null, collected));
-        this.character.bottles += collected.length;
-        this.updateBottleBar();
+    }
+
+
+    /**
+     * Removes all items of a level list that the character touches.
+     * @param {string} listName - Name of the list in the level, e.g. 'coins'.
+     * @returns {number} How many items were collected.
+     */
+    collectTouchedItems(listName) {
+        const items = this.level[listName];
+        const collected = items.filter(this.character.isColliding.bind(this.character));
+        this.level[listName] = items.filter(this.isNotInList.bind(null, collected));
+        return collected.length;
     }
 
 
@@ -172,10 +223,10 @@ class World {
 
     /**
      * @param {MovableObject} enemy - The enemy the character is colliding with.
-     * @returns {boolean} True if the character is falling onto a chicken.
+     * @returns {boolean} True if the character lands on a chicken from above.
      */
     isStomping(enemy) {
-        return enemy instanceof Chicken && this.character.isFalling();
+        return enemy instanceof Chicken && this.character.isFallingOn(enemy);
     }
 
 
@@ -218,9 +269,28 @@ class World {
     hitEnemyWithBottle(enemy) {
         if (enemy instanceof Endboss) {
             enemy.hitByBottle();
+            this.statusBarEndboss.setPercentage(enemy.energy);
         } else {
             enemy.die();
         }
+    }
+
+
+    /**
+     * Removes thrown bottles that missed and fell below the canvas.
+     */
+    removeFallenBottles() {
+        this.throwableObjects = this.throwableObjects.filter(this.isBottleOnScreen);
+    }
+
+
+    /**
+     * Filter helper for removeFallenBottles().
+     * @param {ThrowableObject} bottle - The bottle that is checked.
+     * @returns {boolean} True if the bottle is still visible.
+     */
+    isBottleOnScreen(bottle) {
+        return bottle.isOnScreen();
     }
 
 
@@ -236,6 +306,22 @@ class World {
 
 
     /**
+     * Notices when the character or the boss dies and shows the end screen
+     * after a short delay, so the dead animation can be seen.
+     */
+    checkGameEnd() {
+        const now = new Date().getTime();
+        if (this.gameEndTime == 0 && (this.character.isDead() || this.endboss.isDead())) {
+            this.hasWon = !this.character.isDead();
+            this.gameEndTime = now + this.endScreenDelay;
+        }
+        if (this.gameEndTime > 0 && now >= this.gameEndTime) {
+            showEndScreen(this.hasWon);
+        }
+    }
+
+
+    /**
      * Draws one frame and requests the next one.
      */
     draw() {
@@ -244,7 +330,15 @@ class World {
         this.drawMovingObjects();
         this.ctx.translate(-this.cameraX, 0);
         this.drawFixedObjects();
-        requestAnimationFrame(this.draw.bind(this));
+        this.animationFrameId = requestAnimationFrame(this.draw.bind(this));
+    }
+
+
+    /**
+     * Stops the draw loop. Without this, the old world would keep drawing after a restart.
+     */
+    stopDrawing() {
+        cancelAnimationFrame(this.animationFrameId);
     }
 
 
@@ -255,6 +349,7 @@ class World {
         this.addObjectsToMap(this.level.backgroundObjects);
         this.addObjectsToMap(this.level.clouds);
         this.addObjectsToMap(this.level.bottles);
+        this.addObjectsToMap(this.level.coins);
         this.addObjectsToMap(this.level.enemies);
         this.addObjectsToMap(this.throwableObjects);
         this.addToMap(this.character);
@@ -263,10 +358,15 @@ class World {
 
     /**
      * Draws everything that stays at the same place on the screen.
+     * The boss bar only appears once the boss has noticed the character.
      */
     drawFixedObjects() {
         this.addToMap(this.statusBarHealth);
         this.addToMap(this.statusBarBottles);
+        this.addToMap(this.statusBarCoins);
+        if (this.endboss.isActive) {
+            this.addToMap(this.statusBarEndboss);
+        }
     }
 
 
@@ -282,39 +382,10 @@ class World {
 
 
     /**
-     * Draws one object, mirrored if it looks to the left.
-     * @param {DrawableObject} mo - The object to draw.
+     * Draws one object. Mirroring is done by the object itself, see DrawableObject.drawOn().
+     * @param {DrawableObject} object - The object to draw.
      */
-    addToMap(mo) {
-        if (mo.otherDirection) {
-            this.flipImage(mo);
-        }
-        mo.draw(this.ctx);
-        mo.drawFrame(this.ctx);
-        if (mo.otherDirection) {
-            this.flipImageBack(mo);
-        }
-    }
-
-
-    /**
-     * Mirrors the canvas horizontally, so the object is drawn looking to the left.
-     * @param {DrawableObject} mo - The object to mirror.
-     */
-    flipImage(mo) {
-        this.ctx.save();
-        this.ctx.translate(mo.width, 0);
-        this.ctx.scale(-1, 1);
-        mo.x = mo.x * -1;
-    }
-
-
-    /**
-     * Undoes flipImage().
-     * @param {DrawableObject} mo - The mirrored object.
-     */
-    flipImageBack(mo) {
-        mo.x = mo.x * -1;
-        this.ctx.restore();
+    addToMap(object) {
+        object.drawOn(this.ctx);
     }
 }

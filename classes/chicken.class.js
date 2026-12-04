@@ -8,6 +8,13 @@ class Chicken extends MovableObject {
     hitSound = createSound('assets/audio/chicken_hit.m4a');
     deadSound = createSound('assets/audio/chicken_dead.m4a');
 
+    offset = {
+        top: 5,
+        left: 5,
+        right: 5,
+        bottom: 5
+    };
+
     IMAGES_WALKING = [
         'assets/img/3_enemies_chicken/chicken_normal/1_walk/1_w.png',
         'assets/img/3_enemies_chicken/chicken_normal/1_walk/2_w.png',

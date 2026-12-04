@@ -47,6 +47,37 @@ class DrawableObject {
 
 
     /**
+     * Draws the object with its debug frame, mirrored if it looks to the left.
+     * @param {CanvasRenderingContext2D} ctx - The 2D context of the canvas.
+     */
+    drawOn(ctx) {
+        if (this.otherDirection) {
+            this.drawMirrored(ctx);
+        } else {
+            this.draw(ctx);
+            this.drawFrame(ctx);
+        }
+    }
+
+
+    /**
+     * Mirrors the canvas horizontally, draws the object and undoes the mirroring.
+     * In the mirrored canvas x runs to the left, so x is negated while drawing.
+     * @param {CanvasRenderingContext2D} ctx - The 2D context of the canvas.
+     */
+    drawMirrored(ctx) {
+        ctx.save();
+        ctx.translate(this.width, 0);
+        ctx.scale(-1, 1);
+        this.x = this.x * -1;
+        this.draw(ctx);
+        this.drawFrame(ctx);
+        this.x = this.x * -1;
+        ctx.restore();
+    }
+
+
+    /**
      * Draws the image frame and the hitbox for debugging, only if SHOW_FRAMES is true.
      * @param {CanvasRenderingContext2D} ctx - The 2D context of the canvas.
      */
@@ -68,7 +99,8 @@ class DrawableObject {
      * @returns {boolean} True for objects whose frame is useful for debugging.
      */
     hasFrame() {
-        return this instanceof Character || this instanceof Chicken || this instanceof Endboss;
+        return this instanceof Character || this instanceof Chicken || this instanceof Endboss
+            || this instanceof Coin || this instanceof Bottle;
     }
 
 

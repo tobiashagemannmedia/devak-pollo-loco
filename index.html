@@ -24,6 +24,9 @@
     <script src="classes/keyboard.class.js"></script>
     <script src="classes/level.class.js"></script>
     <script src="classes/endboss.class.js"></script>
+    <script src="classes/coin.class.js"></script>
+    <script src="classes/status-bar-coins.class.js"></script>
+    <script src="classes/status-bar-endboss.class.js"></script>
     <script src="levels/level1.js"></script>
     <script src="js/script.js"></script>
 </head>
@@ -36,6 +39,17 @@
         <div class="canvas-wrapper">
             <canvas id="canvas" width="720" height="480"></canvas>
             <button id="startBtn" class="start-btn">Start</button>
+            <!-- Shown when the game is won or lost -->
+            <div id="endScreen" class="end-screen d-none">
+                <img id="winImg" class="end-img" src="assets/img/You%20won,%20you%20lost/You%20won%20A.png"
+                    alt="You won!">
+                <img id="loseImg" class="end-img"
+                    src="assets/img/9_intro_outro_screens/game_over/oh%20no%20you%20lost!.png" alt="Oh no, you lost">
+                <div class="end-buttons">
+                    <button id="restartBtn" class="menu-btn">Restart</button>
+                    <button id="homeBtn" class="menu-btn">Home</button>
+                </div>
+            </div>
             <!-- Touch controls, only visible on tablet / phone size -->
             <div class="touch-controls">
                 <div class="touch-group">

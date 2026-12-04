@@ -6,8 +6,16 @@ class Character extends MovableObject {
     y = 80;
     speed = 10;
     bottles = 0;
+    coins = 0;
     world;
     deadFallStarted = false;
+    /** Time of the last key press, used for the sleep animation. */
+    lastActionTime = new Date().getTime();
+    sleepDelay = 15000;
+    /** Counts animation ticks, so idle and sleep can run at half speed. */
+    idleTick = 0;
+    /** Bottom edge of the hitbox before the last gravity step, used to detect a stomp from above. */
+    previousBottom = 0;
     walkingSound = createSound('assets/audio/walking.m4a');
     jumpSound = createSound('assets/audio/jump.m4a');
 
@@ -17,6 +25,32 @@ class Character extends MovableObject {
         left: 40,
         right: 30
     };
+
+    IMAGES_IDLE = [
+        'assets/img/2_character_pepe/1_idle/idle/I-1.png',
+        'assets/img/2_character_pepe/1_idle/idle/I-2.png',
+        'assets/img/2_character_pepe/1_idle/idle/I-3.png',
+        'assets/img/2_character_pepe/1_idle/idle/I-4.png',
+        'assets/img/2_character_pepe/1_idle/idle/I-5.png',
+        'assets/img/2_character_pepe/1_idle/idle/I-6.png',
+        'assets/img/2_character_pepe/1_idle/idle/I-7.png',
+        'assets/img/2_character_pepe/1_idle/idle/I-8.png',
+        'assets/img/2_character_pepe/1_idle/idle/I-9.png',
+        'assets/img/2_character_pepe/1_idle/idle/I-10.png'
+    ];
+
+    IMAGES_SLEEPING = [
+        'assets/img/2_character_pepe/1_idle/long_idle/I-11.png',
+        'assets/img/2_character_pepe/1_idle/long_idle/I-12.png',
+        'assets/img/2_character_pepe/1_idle/long_idle/I-13.png',
+        'assets/img/2_character_pepe/1_idle/long_idle/I-14.png',
+        'assets/img/2_character_pepe/1_idle/long_idle/I-15.png',
+        'assets/img/2_character_pepe/1_idle/long_idle/I-16.png',
+        'assets/img/2_character_pepe/1_idle/long_idle/I-17.png',
+        'assets/img/2_character_pepe/1_idle/long_idle/I-18.png',
+        'assets/img/2_character_pepe/1_idle/long_idle/I-19.png',
+        'assets/img/2_character_pepe/1_idle/long_idle/I-20.png'
+    ];
 
     IMAGES_WALKING = [
         'assets/img/2_character_pepe/2_walk/W-21.png',
@@ -60,7 +94,9 @@ class Character extends MovableObject {
      * Loads all images and starts gravity, movement and animation.
      */
     constructor() {
-        super().loadImage('assets/img/2_character_pepe/2_walk/W-21.png');
+        super().loadImage('assets/img/2_character_pepe/1_idle/idle/I-1.png');
+        this.loadImages(this.IMAGES_IDLE);
+        this.loadImages(this.IMAGES_SLEEPING);
         this.loadImages(this.IMAGES_WALKING);
         this.loadImages(this.IMAGES_JUMPING);
         this.loadImages(this.IMAGES_DEAD);
@@ -84,15 +120,78 @@ class Character extends MovableObject {
      */
     playCharacterAnimation() {
         if (this.isDead()) {
-            this.playAnimation(this.IMAGES_DEAD);
-            this.startDeadFall();
+            this.playDeadAnimation();
         } else if (this.isHurt()) {
             this.playAnimation(this.IMAGES_HURT);
         } else if (this.isAboveGround()) {
             this.playAnimation(this.IMAGES_JUMPING);
         } else if (this.isWalking()) {
             this.playAnimation(this.IMAGES_WALKING);
+        } else {
+            this.playIdleAnimation();
         }
+    }
+
+
+    /**
+     * Plays the dead animation and lets Pepe fall out of the screen.
+     */
+    playDeadAnimation() {
+        this.playAnimation(this.IMAGES_DEAD);
+        this.startDeadFall();
+    }
+
+
+    /**
+     * Plays the idle animation, or the sleep animation after 15 seconds without input.
+     * Runs at half speed, because breathing at 10 fps looks hectic.
+     */
+    playIdleAnimation() {
+        this.idleTick++;
+        if (this.idleTick % 2 != 0) {
+            return;
+        }
+        if (this.isSleeping()) {
+            this.playAnimation(this.IMAGES_SLEEPING);
+        } else {
+            this.playAnimation(this.IMAGES_IDLE);
+        }
+    }
+
+
+    /**
+     * @returns {boolean} True if no key was pressed for sleepDelay ms.
+     */
+    isSleeping() {
+        return new Date().getTime() - this.lastActionTime > this.sleepDelay;
+    }
+
+
+    /**
+     * @returns {boolean} True if any game key is pressed.
+     */
+    isAnyKeyPressed() {
+        const keyboard = this.world.keyboard;
+        return keyboard.LEFT || keyboard.RIGHT || keyboard.SPACE || keyboard.D;
+    }
+
+
+    /**
+     * Takes damage and wakes Pepe up.
+     * @param {number} [damage=5] - Energy that is taken away.
+     */
+    hit(damage = 5) {
+        super.hit(damage);
+        this.lastActionTime = new Date().getTime();
+    }
+
+
+    /**
+     * Remembers the hitbox bottom before each gravity step, then falls.
+     */
+    fall() {
+        this.previousBottom = this.y + this.height - this.offset.bottom;
+        super.fall();
     }
 
 
@@ -126,6 +225,9 @@ class Character extends MovableObject {
         this.walkingSound.pause();
         if (this.isDead()) {
             return;
+        }
+        if (this.isAnyKeyPressed()) {
+            this.lastActionTime = new Date().getTime();
         }
         this.moveCharacterRight();
         this.moveCharacterLeft();
@@ -170,12 +272,26 @@ class Character extends MovableObject {
 
 
     /**
-     * Checks if Pepe is in the air and moving down, e.g. landing on an enemy.
-     * A negative speedY means falling, because fall() does y -= speedY.
-     * @returns {boolean} True if Pepe is falling.
+     * Starts a jump. The animation starts at its first image,
+     * otherwise it would continue where the last animation stopped.
      */
-    isFalling() {
-        return this.isAboveGround() && this.speedY < 0;
+    jump() {
+        super.jump();
+        this.currentImage = 0;
+    }
+
+
+    /**
+     * Checks if Pepe falls onto the enemy from above.
+     * A negative speedY means falling, because fall() does y -= speedY.
+     * Pepe's feet must have been above the enemy before the last gravity step,
+     * so touching the enemy from the side while falling does not count.
+     * @param {MovableObject} enemy - The enemy Pepe is colliding with.
+     * @returns {boolean} True if Pepe lands on the enemy.
+     */
+    isFallingOn(enemy) {
+        const enemyTop = enemy.y + enemy.offset.top;
+        return this.speedY < 0 && this.previousBottom <= enemyTop;
     }
 
 
@@ -184,5 +300,6 @@ class Character extends MovableObject {
      */
     bounce() {
         this.speedY = 15;
+        this.currentImage = 0;
     }
 }

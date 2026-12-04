@@ -8,26 +8,53 @@ let level1;
 function initLevel() {
     level1 = new Level(
         createEnemies(),
-        [new Cloud()],
+        createClouds(5),
         createBackgroundObjects(),
-        createBottles(10)
+        createObjects(Bottle, 10),
+        createObjects(Coin, 10)
     );
 }
 
 
 /**
- * @returns {MovableObject[]} Three normal chickens, three small chickens and the endboss.
+ * @returns {MovableObject[]} Four normal chickens, four small chickens and the endboss.
  */
 function createEnemies() {
-    return [
-        new Chicken(),
-        new Chicken(),
-        new Chicken(),
-        new LittleChicken(),
-        new LittleChicken(),
-        new LittleChicken(),
-        new Endboss()
+    const enemies = [
+        ...createObjects(Chicken, 4),
+        ...createObjects(LittleChicken, 4)
     ];
+    enemies.push(new Endboss());
+    return enemies;
+}
+
+
+/**
+ * Creates several objects of the same class, e.g. createObjects(Bottle, 10).
+ * @param {Function} ObjectClass - The class to create objects from.
+ * @param {number} amount - How many objects are created.
+ * @returns {Object[]} The new objects.
+ */
+function createObjects(ObjectClass, amount) {
+    const objects = [];
+    for (let i = 0; i < amount; i++) {
+        objects.push(new ObjectClass());
+    }
+    return objects;
+}
+
+
+/**
+ * Spreads the clouds over the level, one every 600 px.
+ * @param {number} amount - How many clouds are created.
+ * @returns {Cloud[]} The new clouds.
+ */
+function createClouds(amount) {
+    const clouds = [];
+    for (let i = 0; i < amount; i++) {
+        clouds.push(new Cloud(i * 600));
+    }
+    return clouds;
 }
 
 
@@ -62,15 +89,3 @@ function createBackgroundSegment(x, imageNumber) {
     ];
 }
 
-
-/**
- * @param {number} amount - How many bottles are placed in the level.
- * @returns {Bottle[]} Bottles at random positions.
- */
-function createBottles(amount) {
-    const bottles = [];
-    for (let i = 0; i < amount; i++) {
-        bottles.push(new Bottle());
-    }
-    return bottles;
-}

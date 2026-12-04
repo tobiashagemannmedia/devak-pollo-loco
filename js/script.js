@@ -26,6 +26,8 @@ function init() {
     document.getElementById('startBtn').addEventListener('click', startGame);
     document.getElementById('soundBtn').addEventListener('click', toggleSound);
     document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscreen);
+    document.getElementById('restartBtn').addEventListener('click', restartGame);
+    document.getElementById('homeBtn').addEventListener('click', goHome);
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
     updateSoundButton();
@@ -56,14 +58,58 @@ function startGame() {
 
 
 /**
- * Stops the running game and starts a new one, without reloading the page.
- * Everything of the old world is stopped first, otherwise the new world's intervals would be cleared too.
+ * Starts a new game from the end screen, without reloading the page.
  */
 function restartGame() {
-    stopAllIntervals();
-    stopAllSounds();
+    stopGame();
+    hideEndScreen();
     initLevel();
     world = new World(canvas, keyboard);
+}
+
+
+/**
+ * Leaves the game and shows the start screen again.
+ * world is reset, so Enter / Space and the start button can start a new game.
+ */
+function goHome() {
+    stopGame();
+    hideEndScreen();
+    world = undefined;
+    document.getElementById('startBtn').classList.remove('d-none');
+    drawStartScreen();
+}
+
+
+/**
+ * Stops everything of the running world: intervals, sounds, draw loop and pressed keys.
+ * Must run before a new world is created, otherwise its intervals would be cleared too.
+ */
+function stopGame() {
+    stopAllIntervals();
+    stopAllSounds();
+    world.stopDrawing();
+    resetKeyboard();
+}
+
+
+/**
+ * Stops the game and shows the win or lose screen with the Restart and Home buttons.
+ * @param {boolean} hasWon - True if the boss is dead, false if Pepe is dead.
+ */
+function showEndScreen(hasWon) {
+    stopGame();
+    document.getElementById('winImg').classList.toggle('d-none', !hasWon);
+    document.getElementById('loseImg').classList.toggle('d-none', hasWon);
+    document.getElementById('endScreen').classList.remove('d-none');
+}
+
+
+/**
+ * Hides the end screen.
+ */
+function hideEndScreen() {
+    document.getElementById('endScreen').classList.add('d-none');
 }
 
 
@@ -101,6 +147,16 @@ function setKey(code, isPressed) {
     const key = keyMap[code];
     if (key) {
         keyboard[key] = isPressed;
+    }
+}
+
+
+/**
+ * Releases all keys, so Pepe doesn't keep walking in the next game.
+ */
+function resetKeyboard() {
+    for (const key in keyboard) {
+        keyboard[key] = false;
     }
 }
 

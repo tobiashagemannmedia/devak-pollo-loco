@@ -13,12 +13,14 @@ class ThrowableObject extends MovableObject {
     /**
      * @param {number} x - Start position, horizontal.
      * @param {number} y - Start position, vertical.
+     * @param {boolean} throwsLeft - True if the character looks to the left.
      */
-    constructor(x, y) {
+    constructor(x, y, throwsLeft) {
         super().loadImage('assets/img/6_salsa_bottle/salsa_bottle.png');
         this.loadImages(this.IMAGES_ROTATION);
         this.x = x;
         this.y = y;
+        this.otherDirection = throwsLeft;
         this.height = 70;
         this.width = 60;
         this.throw();
@@ -38,10 +40,23 @@ class ThrowableObject extends MovableObject {
 
 
     /**
-     * Moves the bottle forward. Faster movement makes the throw longer, the arc height stays the same.
+     * Moves the bottle in the throw direction. Faster movement makes the throw longer,
+     * the arc height stays the same.
      */
     moveForward() {
-        this.x += 20;
+        if (this.otherDirection) {
+            this.x -= 20;
+        } else {
+            this.x += 20;
+        }
+    }
+
+
+    /**
+     * @returns {boolean} True while the bottle has not fallen below the canvas.
+     */
+    isOnScreen() {
+        return this.y < 480;
     }
 
 

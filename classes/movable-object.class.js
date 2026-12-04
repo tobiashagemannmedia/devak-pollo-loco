@@ -30,7 +30,7 @@ class MovableObject extends DrawableObject {
 
 
     /**
-     * One gravity step: moves the object by speedY and slows it down.
+     * One gravity step: moves the object by speedY and slows it down, or lets it land.
      * When dead, applyDeadGravity() takes over, otherwise both would pull at once.
      */
     updateGravity() {
@@ -39,7 +39,19 @@ class MovableObject extends DrawableObject {
         }
         if (this.isAboveGround() || this.speedY > 0) {
             this.fall();
+        } else {
+            this.land();
         }
+    }
+
+
+    /**
+     * Puts the object exactly on the ground and stops the fall.
+     * Without this, a fast fall would end a few pixels below the ground.
+     */
+    land() {
+        this.y = this.groundY;
+        this.speedY = 0;
     }
 
 

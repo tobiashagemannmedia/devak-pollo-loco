@@ -1,5 +1,5 @@
 /**
- * Cloud in the sky.
+ * Cloud in the sky, drifts slowly to the left.
  */
 class Cloud extends MovableObject {
     y = 20;
@@ -8,19 +8,19 @@ class Cloud extends MovableObject {
 
 
     /**
-     * Places the cloud at a random position.
+     * @param {number} x - Start position in the level.
      */
-    constructor() {
+    constructor(x) {
         super().loadImage('assets/img/5_background/layers/4_clouds/1.png');
-        this.x = Math.random() * 500;
+        this.x = x;
         this.animate();
     }
 
 
     /**
-     * Moves the cloud to the left.
+     * Moves the cloud to the left at 60 fps.
      */
     animate() {
-        this.moveLeft();
+        setStoppableInterval(this.moveLeft.bind(this), 1000 / 60);
     }
 }
