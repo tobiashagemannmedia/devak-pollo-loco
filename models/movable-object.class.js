@@ -1,12 +1,12 @@
 class MovableObject extends DrawableObject {
-
-
     speed = 0.15;
     otherDirection = false;
     speedY = 0;
     acceleration = 2.5;
     energy = 100;
     lastHit = 0;
+    // y position where the object stands on the ground, subclasses can override it
+    groundY = 185;
 
     offset = {
         top: 0,
@@ -39,7 +39,7 @@ class MovableObject extends DrawableObject {
         if (this instanceof ThrowableObject) {
             return true;
         } else {
-            return this.y < 185;
+            return this.y < this.groundY;
         }
     }
 

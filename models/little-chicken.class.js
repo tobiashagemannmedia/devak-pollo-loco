@@ -20,6 +20,5 @@ class LittleChicken extends Chicken {
         // loaded the big chicken images. Load the small ones here.
         this.loadImage('assets/img/3_enemies_chicken/chicken_small/1_walk/1_w.png');
         this.loadImages(this.IMAGES_WALKING);
-        this.x = 400 + Math.random() * 1000;
     };
 }

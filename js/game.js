@@ -9,6 +9,10 @@ function drawStartScreen() {
 }
 
 function startGame() {
+    // Enter on a focused start button fires click and keydown, so only start once
+    if (world) {
+        return;
+    }
     // Hide the start button so no second world can be created
     document.getElementById('startBtn').classList.add('d-none');
     initLevel();
@@ -23,11 +27,27 @@ function init() {
     // Draw only after the image has loaded, otherwise the canvas stays empty
     startScreen.img.addEventListener('load', drawStartScreen);
     document.getElementById('startBtn').addEventListener('click', startGame);
+    window.addEventListener('keydown', handleStartKey);
     document.getElementById('soundBtn').addEventListener('click', toggleSound);
     document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscreen);
     updateSoundButton();
     initTouchControls();
 };
+
+/**
+ * Starts the game with Enter or Space, as long as it is not running yet.
+ * @param {KeyboardEvent} event
+ */
+function handleStartKey(event) {
+    if (world) {
+        return;
+    }
+    if (event.key === 'Enter' || event.code === 'Space') {
+        // Space would scroll the page otherwise
+        event.preventDefault();
+        startGame();
+    }
+}
 
 /* ---------- Touch controls ---------- */
 function initTouchControls() {

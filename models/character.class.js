@@ -3,6 +3,7 @@ class Character extends MovableObject {
     height = 230;
     y = 80;
     speed = 10;
+    bottles = 0;
     walking_sound = createSound('assets/audio/walking.m4a');
     jump_sound = createSound('assets/audio/jump.m4a');
 
@@ -132,5 +133,21 @@ class Character extends MovableObject {
             this.jump();
             playSound(this.jump_sound);
         }
+    }
+
+    /**
+     * Checks if Pepe is in the air and moving down, e.g. landing on an enemy.
+     * A negative speedY means falling, because applyGravity() does y -= speedY.
+     * @returns {boolean} True if Pepe is falling.
+     */
+    isFalling() {
+        return this.isAboveGround() && this.speedY < 0;
+    }
+
+    /**
+     * Small bounce after landing on an enemy.
+     */
+    bounce() {
+        this.speedY = 15;
     }
 }
