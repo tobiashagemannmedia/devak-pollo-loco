@@ -351,12 +351,13 @@ class Character extends MovableObject {
      * A negative speedY means falling, because fall() does y -= speedY.
      * Pepe's feet must have been above the enemy before the last gravity step,
      * so touching the enemy from the side while falling does not count.
+     * A dead Pepe falls out of the screen and must not kill chickens on the way.
      * @param {MovableObject} enemy - The enemy Pepe is colliding with.
-     * @returns {boolean} True if Pepe lands on the enemy.
+     * @returns {boolean} True if Pepe is alive and lands on the enemy.
      */
     isFallingOn(enemy) {
         const enemyTop = enemy.y + enemy.offset.top;
-        return this.speedY < 0 && this.previousBottom <= enemyTop;
+        return !this.isDead() && this.speedY < 0 && this.previousBottom <= enemyTop;
     }
 
 
