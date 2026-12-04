@@ -26,7 +26,8 @@ button {
 
 h1 {
     font-family: 'Zabars', sans-serif;
-    font-size: 64px;
+    /* Shrinks with the screen width, 32px at 320px, 64px from 640px */
+    font-size: clamp(32px, 10vw, 64px);
     letter-spacing: 0.08em;
     margin: 16px 0;
     color: #3b1a05;
@@ -163,9 +164,10 @@ canvas {
 .touch-controls {
     display: none;
     position: absolute;
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
+    /* Close to the edges, so the buttons cover as little of the game as possible */
+    left: 4px;
+    right: 4px;
+    bottom: 4px;
     justify-content: space-between;
     /* Container lets touches through, only the buttons react */
     pointer-events: none;
@@ -173,7 +175,7 @@ canvas {
 
 .touch-group {
     display: flex;
-    gap: 12px;
+    gap: 8px;
 }
 
 .touch-btn {
@@ -346,18 +348,114 @@ canvas {
         bottom: auto;
     }
 
-}
-
-/* Small height, e.g. phone in landscape: canvas uses the full height ---------- */
-@media only screen and (max-height: 480px) {
-    canvas {
-        width: min(100vw, 150dvh);
+    /* The how-to-play dialog is only offered on desktop */
+    #infoBtn {
+        display: none;
     }
 
-    /* No room for heading and footer, the Impressum link is in the info dialog */
-    h1,
-    .page-footer {
+    /* Touch buttons only while playing, otherwise they cover the start and end buttons */
+    .start-btn:not(.d-none) ~ .touch-controls,
+    .end-screen:not(.d-none) ~ .touch-controls {
         display: none;
+    }
+}
+
+/* Small height, e.g. phone in landscape: canvas uses nearly the full height ---------- */
+@media only screen and (max-height: 480px) {
+    /* Leaves 32px for the compact footer with the Impressum link */
+    canvas {
+        width: min(100vw, calc((100dvh - 32px) * 1.5));
+    }
+
+    h1 {
+        display: none;
+    }
+
+    /* Lower and smaller, so it doesn't cover the logo of the start image */
+    .start-btn {
+        bottom: 10px;
+        padding: 2px 24px;
+        font-size: 26px;
+    }
+
+    .page-footer {
+        margin: 4px 0;
+    }
+
+    .page-footer a {
+        font-size: 16px;
+    }
+
+    /* Smaller end screen, so image and buttons fit into a small canvas */
+    .end-screen {
+        gap: 8px;
+    }
+
+    .end-img {
+        max-height: 55%;
+    }
+
+    .menu-btn {
+        padding: 4px 18px;
+        font-size: 20px;
+    }
+}
+
+/* Narrow screens down to 320px ---------- */
+@media only screen and (max-width: 480px) {
+    .control-btn {
+        width: 34px;
+        height: 34px;
+    }
+
+    .control-btn svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .touch-btn {
+        width: 44px;
+        height: 44px;
+    }
+
+    .touch-btn svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .start-btn {
+        bottom: 16px;
+        padding: 4px 24px;
+        font-size: 24px;
+    }
+
+    .menu-btn {
+        padding: 4px 14px;
+        font-size: 18px;
+    }
+
+    .end-buttons {
+        gap: 8px;
+    }
+
+    .rotate-hint p {
+        font-size: 24px;
+    }
+
+    .dialog-content {
+        padding: 16px;
+    }
+
+    .dialog-content h2 {
+        font-size: 28px;
+    }
+
+    .legal-page {
+        padding: 12px 8px;
+    }
+
+    .legal-content {
+        padding: 16px;
     }
 }
 
@@ -413,6 +511,10 @@ canvas {
 
 .legal-content a {
     color: #3b1a05;
+}
+
+.plain-font {
+    font-family: sans-serif;
 }
 
 .back-link {

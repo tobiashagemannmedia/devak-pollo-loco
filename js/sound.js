@@ -40,7 +40,26 @@ function createSound(path) {
  */
 function playSound(sound) {
     sound.currentTime = 0;
-    sound.play();
+    startSound(sound);
+}
+
+
+/**
+ * Starts or continues a sound. play() returns a Promise that is rejected when the browser
+ * blocks the sound (autoplay rule) or when pause() interrupts it. Without catch(),
+ * every rejection would show up as "Uncaught (in promise)" in the console.
+ * @param {HTMLAudioElement} sound
+ */
+function startSound(sound) {
+    sound.play().catch(ignoreAudioError);
+}
+
+
+/**
+ * A sound that can't play doesn't affect the game, so the error is ignored on purpose.
+ */
+function ignoreAudioError() {
+    return;
 }
 
 
@@ -107,7 +126,7 @@ function resumeLoopSounds() {
  */
 function resumeIfLooping(sound) {
     if (sound.loop) {
-        sound.play();
+        startSound(sound);
     }
 }
 

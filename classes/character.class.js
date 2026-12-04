@@ -213,7 +213,7 @@ class Character extends MovableObject {
      */
     playHurtSound() {
         if (!this.isDead() && this.hurtSound.paused) {
-            this.hurtSound.play();
+            startSound(this.hurtSound);
         }
     }
 
@@ -255,8 +255,8 @@ class Character extends MovableObject {
      * A dead character can't walk or jump anymore.
      */
     moveCharacter() {
-        this.walkingSound.pause();
         if (this.isDead()) {
+            this.walkingSound.pause();
             return;
         }
         if (this.isAnyKeyPressed()) {
@@ -265,7 +265,22 @@ class Character extends MovableObject {
         this.moveCharacterRight();
         this.moveCharacterLeft();
         this.moveCharacterJump();
+        this.updateWalkingSound();
         this.world.cameraX = -this.x + 100;
+    }
+
+
+    /**
+     * Plays the walking sound while Pepe walks on the ground and stops it otherwise.
+     * The sound is only started when it is paused, so it isn't restarted 60 times per second.
+     */
+    updateWalkingSound() {
+        const isWalkingOnGround = this.isWalking() && !this.isAboveGround();
+        if (isWalkingOnGround && this.walkingSound.paused) {
+            startSound(this.walkingSound);
+        } else if (!isWalkingOnGround) {
+            this.walkingSound.pause();
+        }
     }
 
 
@@ -276,7 +291,6 @@ class Character extends MovableObject {
         if (this.world.keyboard.RIGHT && this.x < this.world.level.levelEndX) {
             this.moveRight();
             this.otherDirection = false;
-            this.walkingSound.play();
         }
     }
 
@@ -288,7 +302,6 @@ class Character extends MovableObject {
         if (this.world.keyboard.LEFT && this.x > 0) {
             this.moveLeft();
             this.otherDirection = true;
-            this.walkingSound.play();
         }
     }
 

@@ -53,7 +53,7 @@ class World {
     playLoop(sound, volume) {
         sound.loop = true;
         sound.volume = volume;
-        sound.play();
+        startSound(sound);
     }
 
 
@@ -211,7 +211,7 @@ class World {
         this.statusBarHealth.setPercentage(this.character.energy);
         if (enemy instanceof Chicken) {
             // play() without restart, so the cluck doesn't stutter while colliding
-            enemy.hitSound.play();
+            startSound(enemy.hitSound);
         }
     }
 
@@ -316,16 +316,17 @@ class World {
 
 
     /**
-     * Draws everything that moves with the camera.
+     * Draws everything that moves with the camera, from back to front.
+     * The enemies come after the character, so they walk in front of him.
      */
     drawMovingObjects() {
         this.addObjectsToMap(this.level.backgroundObjects);
         this.addObjectsToMap(this.level.clouds);
         this.addObjectsToMap(this.level.bottles);
         this.addObjectsToMap(this.level.coins);
+        this.addToMap(this.character);
         this.addObjectsToMap(this.level.enemies);
         this.addObjectsToMap(this.throwableObjects);
-        this.addToMap(this.character);
     }
 
 

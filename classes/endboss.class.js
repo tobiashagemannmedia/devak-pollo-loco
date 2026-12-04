@@ -5,8 +5,9 @@
 class Endboss extends MovableObject {
     height = 400;
     width = 250;
-    y = 55;
-    groundY = 55;
+    /** The feet end at 96-98 % of the image height, so y = 40 puts them on the ground line at 430. */
+    y = 40;
+    groundY = 40;
     speed = 4;
     world;
     isActive = false;
