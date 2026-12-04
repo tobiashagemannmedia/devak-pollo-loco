@@ -39,10 +39,14 @@ class DrawableObject {
 
     /**
      * Draws the current image at the object's position.
+     * The position is rounded to whole pixels: at positions like x = 1523.25 the canvas
+     * smooths the image and mixes in pixels from outside its edges, which shows up
+     * as thin flickering outlines (e.g. at the boss, whose speed has decimals after enrage()).
+     * The game logic keeps the exact values, only the drawing is rounded.
      * @param {CanvasRenderingContext2D} ctx - The 2D context of the canvas.
      */
     draw(ctx) {
-        ctx.drawImage(this.img, this.x, this.y, this.width, this.height);
+        ctx.drawImage(this.img, Math.round(this.x), Math.round(this.y), this.width, this.height);
     }
 
 

@@ -310,12 +310,15 @@ class World {
 
     /**
      * Draws one frame and requests the next one.
+     * The camera offset is rounded to whole pixels, like the objects in DrawableObject.draw(),
+     * otherwise thin lines could flicker between the background images.
      */
     draw() {
+        const cameraX = Math.round(this.cameraX);
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        this.ctx.translate(this.cameraX, 0);
+        this.ctx.translate(cameraX, 0);
         this.drawMovingObjects();
-        this.ctx.translate(-this.cameraX, 0);
+        this.ctx.translate(-cameraX, 0);
         this.drawFixedObjects();
         this.animationFrameId = requestAnimationFrame(this.draw.bind(this));
     }
