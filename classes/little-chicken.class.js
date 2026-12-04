@@ -5,8 +5,8 @@
 class LittleChicken extends Chicken {
     height = 55;
     width = 60;
-    /** Bottom edge at 430, the hitbox top still overlaps with Pepe's feet. */
-    y = 375;
+    /** The feet end at 95 % of the image height, so y = 378 puts them on the ground line at 430. */
+    y = 378;
 
     offset = {
         top: 0,

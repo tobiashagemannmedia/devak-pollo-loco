@@ -18,15 +18,15 @@ class World {
     throwableObjects = [];
     maxBottles = this.level.bottles.length;
     maxCoins = this.level.coins.length;
-    lastThrow = 0;
-    throwCooldown = 500;
     /** Time when the end screen is shown, 0 while the game is still running. */
     gameEndTime = 0;
     /** Delay before the end screen, so the dead animation can be seen. */
     endScreenDelay = 1500;
     hasWon = false;
-    throwSound = createSound('assets/audio/throw.m4a');
     ambientSound = createSound('assets/audio/chicken_ambient.m4a');
+    backgroundMusic = createSound('assets/audio/background_music.m4a');
+    coinSound = createSound('assets/audio/coin.m4a');
+    bottleBreakSound = createSound('assets/audio/bottle_break.m4a');
 
 
     /**
@@ -40,17 +40,20 @@ class World {
         this.setWorld();
         this.draw();
         this.run();
-        this.playAmbientSound();
+        this.playLoop(this.backgroundMusic, 0.3);
+        this.playLoop(this.ambientSound, 0.15);
     }
 
 
     /**
-     * Plays the chicken background sound in a loop.
+     * Plays a sound in an endless loop, e.g. the background music.
+     * @param {HTMLAudioElement} sound - The sound to loop.
+     * @param {number} volume - Volume from 0 to 1.
      */
-    playAmbientSound() {
-        this.ambientSound.loop = true;
-        this.ambientSound.volume = 0.2;
-        this.ambientSound.play();
+    playLoop(sound, volume) {
+        sound.loop = true;
+        sound.volume = volume;
+        sound.play();
     }
 
 
@@ -102,46 +105,14 @@ class World {
 
 
     /**
-     * Throws a bottle when D is pressed and throwing is allowed.
+     * Lets the character throw a bottle when D is pressed and throwing is allowed.
      */
     checkThrowObjects() {
-        if (!this.keyboard.D || !this.canThrow()) {
+        if (!this.keyboard.D || !this.character.canThrow()) {
             return;
         }
-        this.throwableObjects.push(this.createThrownBottle());
-        this.character.bottles--;
-        this.lastThrow = new Date().getTime();
+        this.throwableObjects.push(this.character.throwBottle());
         this.updateBottleBar();
-        playSound(this.throwSound);
-    }
-
-
-    /**
-     * Creates a bottle in front of the character, in the direction he is looking.
-     * @returns {ThrowableObject} The thrown bottle.
-     */
-    createThrownBottle() {
-        const throwsLeft = this.character.otherDirection;
-        const x = throwsLeft ? this.character.x : this.character.x + 100;
-        return new ThrowableObject(x, this.character.y + 130, throwsLeft);
-    }
-
-
-    /**
-     * A dead character can't throw. The cooldown keeps a held key
-     * from throwing 60 bottles per second.
-     * @returns {boolean} True if the character is alive, has ammo and the cooldown is over.
-     */
-    canThrow() {
-        return !this.character.isDead() && this.character.bottles > 0 && !this.isThrowCoolingDown();
-    }
-
-
-    /**
-     * @returns {boolean} True if the last throw was less than throwCooldown ms ago.
-     */
-    isThrowCoolingDown() {
-        return new Date().getTime() - this.lastThrow < this.throwCooldown;
     }
 
 
@@ -165,6 +136,7 @@ class World {
         if (collected > 0) {
             this.character.coins += collected;
             this.statusBarCoins.setPercentage(this.character.coins / this.maxCoins * 100);
+            playSound(this.coinSound);
         }
     }
 
@@ -253,6 +225,7 @@ class World {
             for (const enemy of this.level.enemies) {
                 if (!enemy.isDead() && bottle.isColliding(enemy)) {
                     this.hitEnemyWithBottle(enemy);
+                    playSound(this.bottleBreakSound);
                     usedBottles.push(bottle);
                     break;
                 }

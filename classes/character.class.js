@@ -4,6 +4,8 @@
 class Character extends MovableObject {
     height = 230;
     y = 80;
+    /** Pepe's feet are at the very bottom of his images, so y = 200 puts them on the ground line at 430. */
+    groundY = 200;
     speed = 10;
     bottles = 0;
     coins = 0;
@@ -16,8 +18,12 @@ class Character extends MovableObject {
     idleTick = 0;
     /** Bottom edge of the hitbox before the last gravity step, used to detect a stomp from above. */
     previousBottom = 0;
+    lastThrow = 0;
+    throwCooldown = 500;
     walkingSound = createSound('assets/audio/walking.m4a');
     jumpSound = createSound('assets/audio/jump.m4a');
+    throwSound = createSound('assets/audio/throw.m4a');
+    snoringSound = createSound('assets/audio/snoring.m4a');
 
     offset = {
         top: 120,
@@ -153,8 +159,19 @@ class Character extends MovableObject {
         }
         if (this.isSleeping()) {
             this.playAnimation(this.IMAGES_SLEEPING);
+            this.snore();
         } else {
             this.playAnimation(this.IMAGES_IDLE);
+        }
+    }
+
+
+    /**
+     * Snores once per sleep animation cycle (every 2 seconds), not on every frame.
+     */
+    snore() {
+        if (this.idleTick % 20 == 0) {
+            playSound(this.snoringSound);
         }
     }
 
@@ -268,6 +285,38 @@ class Character extends MovableObject {
             this.jump();
             playSound(this.jumpSound);
         }
+    }
+
+
+    /**
+     * A dead character can't throw. The cooldown keeps a held key
+     * from throwing 60 bottles per second.
+     * @returns {boolean} True if Pepe is alive, has ammo and the cooldown is over.
+     */
+    canThrow() {
+        return !this.isDead() && this.bottles > 0 && !this.isThrowCoolingDown();
+    }
+
+
+    /**
+     * @returns {boolean} True if the last throw was less than throwCooldown ms ago.
+     */
+    isThrowCoolingDown() {
+        return new Date().getTime() - this.lastThrow < this.throwCooldown;
+    }
+
+
+    /**
+     * Uses one bottle and throws it in the direction Pepe is looking.
+     * @returns {ThrowableObject} The thrown bottle.
+     */
+    throwBottle() {
+        const throwsLeft = this.otherDirection;
+        const x = throwsLeft ? this.x : this.x + 100;
+        this.bottles--;
+        this.lastThrow = new Date().getTime();
+        playSound(this.throwSound);
+        return new ThrowableObject(x, this.y + 130, throwsLeft);
     }
 
 

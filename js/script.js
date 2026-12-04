@@ -23,15 +23,26 @@ function init() {
     startScreen = new StartScreen();
     // Draw only after the image has loaded, otherwise the canvas stays empty
     startScreen.img.addEventListener('load', drawStartScreen);
+    initButtons();
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    updateSoundButton();
+    initTouchControls();
+}
+
+
+/**
+ * Connects all buttons and the info dialog with their functions.
+ */
+function initButtons() {
     document.getElementById('startBtn').addEventListener('click', startGame);
     document.getElementById('soundBtn').addEventListener('click', toggleSound);
     document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscreen);
     document.getElementById('restartBtn').addEventListener('click', restartGame);
     document.getElementById('homeBtn').addEventListener('click', goHome);
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('keyup', handleKeyUp);
-    updateSoundButton();
-    initTouchControls();
+    document.getElementById('infoBtn').addEventListener('click', openInfoDialog);
+    document.getElementById('closeDialogBtn').addEventListener('click', closeInfoDialog);
+    document.getElementById('infoDialog').addEventListener('click', handleDialogClick);
 }
 
 
@@ -99,6 +110,7 @@ function stopGame() {
  */
 function showEndScreen(hasWon) {
     stopGame();
+    playSound(createSound(hasWon ? 'assets/audio/win.m4a' : 'assets/audio/lose.m4a'));
     document.getElementById('winImg').classList.toggle('d-none', !hasWon);
     document.getElementById('loseImg').classList.toggle('d-none', hasWon);
     document.getElementById('endScreen').classList.remove('d-none');
@@ -116,12 +128,13 @@ function hideEndScreen() {
 /* ---------- Keyboard ---------- */
 
 /**
- * Marks a game key as pressed and starts the game with Enter or Space.
+ * Marks a game key as pressed and starts the game with Enter or Space,
+ * but not while the info dialog is open.
  * @param {KeyboardEvent} event
  */
 function handleKeyDown(event) {
     setKey(event.code, true);
-    if (!world && (event.key === 'Enter' || event.code === 'Space')) {
+    if (!world && !isInfoDialogOpen() && (event.key === 'Enter' || event.code === 'Space')) {
         // Space would scroll the page otherwise
         event.preventDefault();
         startGame();
@@ -158,6 +171,47 @@ function resetKeyboard() {
     for (const key in keyboard) {
         keyboard[key] = false;
     }
+}
+
+
+/* ---------- Info dialog ---------- */
+
+/**
+ * Opens the dialog with the story and the controls.
+ * @param {MouseEvent} event
+ */
+function openInfoDialog(event) {
+    // Remove focus, otherwise pressing Space (jump) would open the dialog again
+    event.currentTarget.blur();
+    document.getElementById('infoDialog').showModal();
+}
+
+
+/**
+ * Closes the info dialog.
+ */
+function closeInfoDialog() {
+    document.getElementById('infoDialog').close();
+}
+
+
+/**
+ * Closes the dialog when the dark area around it is clicked.
+ * The content sits in an inner div, so only a click next to it has the dialog itself as target.
+ * @param {MouseEvent} event
+ */
+function handleDialogClick(event) {
+    if (event.target === event.currentTarget) {
+        closeInfoDialog();
+    }
+}
+
+
+/**
+ * @returns {boolean} True if the info dialog is open.
+ */
+function isInfoDialogOpen() {
+    return document.getElementById('infoDialog').open;
 }
 
 
@@ -232,98 +286,6 @@ function stopAllIntervals() {
 }
 
 
-/* ---------- Sound ---------- */
-let isMuted = loadMuteState();
-const allSounds = [];
-
-
-/**
- * @returns {boolean} The saved mute state, false if nothing is saved yet.
- */
-function loadMuteState() {
-    try {
-        return JSON.parse(localStorage.getItem('isMuted') || 'false');
-    } catch (error) {
-        return false;
-    }
-}
-
-
-/**
- * Creates an Audio object that respects the current mute state.
- * Use this for every sound in the game, e.g. createSound('assets/audio/jump.m4a')
- * @param {string} path
- * @returns {HTMLAudioElement}
- */
-function createSound(path) {
-    const sound = new Audio(path);
-    sound.muted = isMuted;
-    allSounds.push(sound);
-    return sound;
-}
-
-
-/**
- * Plays a sound from the beginning, even if it is still running.
- * Use this for short one-shot effects like jump or throw.
- * @param {HTMLAudioElement} sound
- */
-function playSound(sound) {
-    sound.currentTime = 0;
-    sound.play();
-}
-
-
-/**
- * Applies the current mute state to a sound.
- * @param {HTMLAudioElement} sound
- */
-function applyMuteState(sound) {
-    sound.muted = isMuted;
-}
-
-
-/**
- * Switches all sounds on or off and saves the state in localStorage.
- * @param {MouseEvent} event
- */
-function toggleSound(event) {
-    // Remove focus, otherwise pressing Space (jump) would trigger the button again
-    event.currentTarget.blur();
-    isMuted = !isMuted;
-    localStorage.setItem('isMuted', JSON.stringify(isMuted));
-    allSounds.forEach(applyMuteState);
-    updateSoundButton();
-}
-
-
-/**
- * Shows the speaker icon that fits the mute state.
- */
-function updateSoundButton() {
-    document.getElementById('soundBtn').classList.toggle('muted', isMuted);
-}
-
-
-/**
- * Stops all sounds and forgets them, so the new world starts with fresh sounds only.
- */
-function stopAllSounds() {
-    allSounds.forEach(stopSound);
-    allSounds.length = 0;
-}
-
-
-/**
- * Stops a sound and rewinds it.
- * @param {HTMLAudioElement} sound
- */
-function stopSound(sound) {
-    sound.pause();
-    sound.currentTime = 0;
-}
-
-
 /* ---------- Fullscreen ---------- */
 
 /**
@@ -343,7 +305,7 @@ function toggleFullscreen(event) {
 
 
 /**
- * Shows the game in fullscreen, with fallbacks for older browsers.
+ * Shows the game in fullscreen, with a fallback for older Safari versions.
  */
 function openFullscreen() {
     const element = document.getElementById('fullscreen');
@@ -351,21 +313,17 @@ function openFullscreen() {
         element.requestFullscreen();
     } else if (element.webkitRequestFullscreen) {
         element.webkitRequestFullscreen();
-    } else if (element.msRequestFullscreen) {
-        element.msRequestFullscreen();
     }
 }
 
 
 /**
- * Leaves fullscreen, with fallbacks for Safari and IE11.
+ * Leaves fullscreen, with a fallback for older Safari versions.
  */
 function closeFullscreen() {
     if (document.exitFullscreen) {
         document.exitFullscreen();
     } else if (document.webkitExitFullscreen) {
         document.webkitExitFullscreen();
-    } else if (document.msExitFullscreen) {
-        document.msExitFullscreen();
     }
 }

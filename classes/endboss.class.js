@@ -13,6 +13,8 @@ class Endboss extends MovableObject {
     activationDistance = 500;
     deadFrame = 0;
     deadFallStarted = false;
+    hitSound = createSound('assets/audio/chicken_hit.m4a');
+    deadSound = createSound('assets/audio/chicken_dead.m4a');
 
     offset = {
         top: 80,
@@ -134,9 +136,15 @@ class Endboss extends MovableObject {
 
     /**
      * A bottle hit takes 20 energy, so the boss dies after 5 hits.
+     * The boss clucks loudly when hit and screams when he dies.
      */
     hitByBottle() {
         this.hit(20);
+        if (this.isDead()) {
+            playSound(this.deadSound);
+        } else {
+            playSound(this.hitSound);
+        }
     }
 
 

@@ -33,7 +33,7 @@ h1 {
     text-shadow: 0 0 4px #fff4d6, 0 0 12px #fff4d6;
 }
 
-/* Largest size that fits next to heading + instructions (170px) and keeps the 3:2 ratio */
+/* Largest size that fits next to heading + footer (170px) and keeps the 3:2 ratio */
 canvas {
     background-color: black;
     display: block;
@@ -255,22 +255,83 @@ canvas {
     display: block;
 }
 
-.instructions {
-    display: flex;
-    justify-content: space-between;
-    gap: 24px;
-    width: 720px;
-    max-width: 100%;
+/* Footer ---------- */
+.page-footer {
+    margin: 12px 0;
 }
 
-.instructions p {
+.page-footer a,
+.dialog-link {
     font-family: 'Zabars', sans-serif;
     font-size: 22px;
     letter-spacing: 0.06em;
-    word-spacing: 0.2em;
     color: #3b1a05;
-    margin: 12px 0;
     text-shadow: 0 0 4px #fff4d6, 0 0 8px #fff4d6;
+}
+
+/* Info dialog ---------- */
+.info-dialog {
+    /* No padding, so a click on the dark backdrop never lands on the dialog itself */
+    padding: 0;
+    border: 3px solid #3b1a05;
+    border-radius: 16px;
+    background-color: #fff4d6;
+    color: #3b1a05;
+    max-width: min(560px, 90vw);
+    max-height: 90dvh;
+}
+
+.info-dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+.dialog-content {
+    position: relative;
+    padding: 24px 32px;
+    font-family: sans-serif;
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.dialog-content h2,
+.dialog-content h3 {
+    font-family: 'Zabars', sans-serif;
+    letter-spacing: 0.06em;
+    margin: 12px 0 8px;
+}
+
+.dialog-content h2 {
+    font-size: 36px;
+    margin-top: 0;
+}
+
+.dialog-content h3 {
+    font-size: 24px;
+}
+
+.dialog-close {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    border: none;
+    background: none;
+    font-size: 36px;
+    line-height: 1;
+    color: #3b1a05;
+}
+
+.controls-table td {
+    padding: 2px 16px 2px 0;
+}
+
+.controls-table td:first-child {
+    font-weight: bold;
+}
+
+.dialog-link {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 18px;
 }
 
 /* Tablet / phone (or any touch device, e.g. iPad in landscape) ---------- */
@@ -285,15 +346,6 @@ canvas {
         bottom: auto;
     }
 
-    /* Keyboard instructions are useless on touch devices */
-    .instructions {
-        display: none;
-    }
-
-    /* Only the heading (120px) has to fit next to the canvas now */
-    canvas {
-        width: min(720px, 100vw, calc((100dvh - 120px) * 1.5));
-    }
 }
 
 /* Small height, e.g. phone in landscape: canvas uses the full height ---------- */
@@ -302,8 +354,9 @@ canvas {
         width: min(100vw, 150dvh);
     }
 
+    /* No room for heading and footer, the Impressum link is in the info dialog */
     h1,
-    .instructions {
+    .page-footer {
         display: none;
     }
 }
@@ -311,7 +364,8 @@ canvas {
 /* Tablet / phone in portrait: hide the game and show the rotate hint ---------- */
 @media only screen and (orientation: portrait) and (max-width: 1024px),
     only screen and (orientation: portrait) and (pointer: coarse) {
-    body > *:not(.rotate-hint) {
+    /* Only the game page needs landscape, the Impressum stays readable */
+    body:not(.legal-page) > *:not(.rotate-hint) {
         display: none;
     }
 
@@ -325,4 +379,43 @@ canvas {
         gap: 16px;
         color: #3b1a05;
     }
+}
+
+/* Impressum page ---------- */
+.legal-page {
+    /* Long text: start at the top and allow scrolling */
+    justify-content: flex-start;
+    padding: 24px 16px;
+    box-sizing: border-box;
+}
+
+.legal-content {
+    max-width: 720px;
+    padding: 24px 32px;
+    border: 3px solid #3b1a05;
+    border-radius: 16px;
+    background-color: rgba(255, 244, 214, 0.92);
+    color: #3b1a05;
+    font-family: sans-serif;
+    line-height: 1.5;
+}
+
+.legal-content h1 {
+    margin-top: 8px;
+}
+
+.legal-content h2 {
+    font-family: 'Zabars', sans-serif;
+    font-size: 24px;
+    letter-spacing: 0.06em;
+    margin: 20px 0 4px;
+}
+
+.legal-content a {
+    color: #3b1a05;
+}
+
+.back-link {
+    font-family: 'Zabars', sans-serif;
+    font-size: 20px;
 }
