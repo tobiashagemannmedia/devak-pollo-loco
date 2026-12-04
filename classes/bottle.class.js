@@ -12,7 +12,8 @@ class Bottle extends MovableObject {
 
     /**
      * Places the bottle at a random position on the ground.
-     * The bottom edge is at 435, the same ground line as the chickens.
+     * The bottle ends at 88 % of the image height, so y = 365 puts it on the ground line at 426,
+     * where the chickens' feet are.
      */
     constructor() {
         super().loadImage('assets/img/6_salsa_bottle/1_salsa_bottle_on_ground.png');

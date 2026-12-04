@@ -163,8 +163,9 @@ canvas {
 /* Touch controls ---------- */
 .touch-controls {
     display: none;
-    position: absolute;
-    /* Close to the edges, so the buttons cover as little of the game as possible */
+    /* fixed = at the screen edges, not at the canvas edges. On wide phones the buttons
+       sit in the free space next to the game and cover as little of it as possible */
+    position: fixed;
     left: 4px;
     right: 4px;
     bottom: 4px;

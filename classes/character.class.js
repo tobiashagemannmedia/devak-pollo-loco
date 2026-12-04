@@ -4,8 +4,11 @@
 class Character extends MovableObject {
     height = 230;
     y = 80;
-    /** Pepe's feet are at the very bottom of his images, so y = 200 puts them on the ground line at 430. */
-    groundY = 200;
+    /**
+     * Pepe's shoes end at 94.9 % of the image height, his shadow below them at 98.4 %.
+     * y = 208 puts the shoes (not the shadow) on the ground line at 426, where the chickens' feet are.
+     */
+    groundY = 208;
     speed = 10;
     bottles = 0;
     coins = 0;

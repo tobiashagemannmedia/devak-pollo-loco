@@ -6,9 +6,12 @@
 class Endboss extends MovableObject {
     height = 400;
     width = 250;
-    /** The feet end at 96-98 % of the image height, so y = 40 puts them on the ground line at 430. */
-    y = 40;
-    groundY = 40;
+    /**
+     * The feet end at 93.6-96.6 % of the image height, depending on the animation.
+     * y = 46 puts them on the ground line at 426 on average (at most 6px off).
+     */
+    y = 46;
+    groundY = 46;
     speed = 4;
     /** Start speed of a hop, grows with every hit. */
     hopSpeed = 20;

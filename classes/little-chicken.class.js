@@ -5,8 +5,8 @@
 class LittleChicken extends Chicken {
     height = 55;
     width = 60;
-    /** The feet end at 95 % of the image height, so y = 378 puts them on the ground line at 430. */
-    y = 378;
+    /** The feet end at 89.7 % of the image height, so y = 377 puts them on the ground line at 426. */
+    y = 377;
 
     offset = {
         top: 0,
