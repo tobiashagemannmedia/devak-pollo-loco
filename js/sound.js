@@ -76,6 +76,43 @@ function updateSoundButton() {
 
 
 /**
+ * Pauses all sounds without rewinding them, e.g. while the game is paused.
+ */
+function pauseAllSounds() {
+    allSounds.forEach(pauseSound);
+}
+
+
+/**
+ * Pauses a single sound.
+ * @param {HTMLAudioElement} sound
+ */
+function pauseSound(sound) {
+    sound.pause();
+}
+
+
+/**
+ * Continues the looping sounds (music and ambience) after a pause.
+ * Short effects like jump or throw are not continued.
+ */
+function resumeLoopSounds() {
+    allSounds.forEach(resumeIfLooping);
+}
+
+
+/**
+ * Plays a sound again if it is a loop.
+ * @param {HTMLAudioElement} sound
+ */
+function resumeIfLooping(sound) {
+    if (sound.loop) {
+        sound.play();
+    }
+}
+
+
+/**
  * Stops all sounds and forgets them, so the new world starts with fresh sounds only.
  */
 function stopAllSounds() {

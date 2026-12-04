@@ -2,6 +2,8 @@ let canvas;
 let world;
 let startScreen;
 let intervalIds = [];
+/** While true, all game intervals skip their work, e.g. while the info dialog is open. */
+let isGamePaused = false;
 const keyboard = new Keyboard();
 
 /** Maps KeyboardEvent.code to the matching flag in the Keyboard class. */
@@ -43,6 +45,7 @@ function initButtons() {
     document.getElementById('infoBtn').addEventListener('click', openInfoDialog);
     document.getElementById('closeDialogBtn').addEventListener('click', closeInfoDialog);
     document.getElementById('infoDialog').addEventListener('click', handleDialogClick);
+    document.getElementById('infoDialog').addEventListener('close', resumeGame);
 }
 
 
@@ -177,13 +180,38 @@ function resetKeyboard() {
 /* ---------- Info dialog ---------- */
 
 /**
- * Opens the dialog with the story and the controls.
+ * Opens the dialog with the story and the controls and pauses the game meanwhile.
  * @param {MouseEvent} event
  */
 function openInfoDialog(event) {
     // Remove focus, otherwise pressing Space (jump) would open the dialog again
     event.currentTarget.blur();
+    pauseGame();
     document.getElementById('infoDialog').showModal();
+}
+
+
+/**
+ * Freezes all intervals and sounds. Pressed keys are released,
+ * otherwise Pepe would keep walking after the pause.
+ */
+function pauseGame() {
+    isGamePaused = true;
+    pauseAllSounds();
+    resetKeyboard();
+}
+
+
+/**
+ * Continues the game after the dialog was closed (X, Escape or click next to it).
+ * The idle timer starts again, otherwise a long pause would send Pepe to sleep right away.
+ */
+function resumeGame() {
+    isGamePaused = false;
+    if (world) {
+        resumeLoopSounds();
+        world.character.lastActionTime = new Date().getTime();
+    }
 }
 
 
@@ -268,12 +296,24 @@ function preventDefaultAction(event) {
 
 /**
  * Starts an interval and remembers its id, so it can be stopped on restart.
+ * The function only runs while the game is not paused.
  * @param {Function} fn - Function that is called repeatedly.
  * @param {number} time - Time between two calls in ms.
  */
 function setStoppableInterval(fn, time) {
-    const id = setInterval(fn, time);
+    const id = setInterval(runUnlessPaused, time, fn);
     intervalIds.push(id);
+}
+
+
+/**
+ * Calls the interval function, unless the game is paused.
+ * @param {Function} fn - The function of the interval.
+ */
+function runUnlessPaused(fn) {
+    if (!isGamePaused) {
+        fn();
+    }
 }
 
 

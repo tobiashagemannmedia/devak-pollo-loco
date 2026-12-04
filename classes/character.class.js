@@ -24,6 +24,8 @@ class Character extends MovableObject {
     jumpSound = createSound('assets/audio/jump.m4a');
     throwSound = createSound('assets/audio/throw.m4a');
     snoringSound = createSound('assets/audio/snoring.m4a');
+    hurtSound = createSound('assets/audio/character_hurt.m4a');
+    deadSound = createSound('assets/audio/character_dead.m4a');
 
     offset = {
         top: 120,
@@ -194,12 +196,25 @@ class Character extends MovableObject {
 
 
     /**
-     * Takes damage and wakes Pepe up.
+     * Takes damage, wakes Pepe up and lets him cry out.
      * @param {number} [damage=5] - Energy that is taken away.
      */
     hit(damage = 5) {
         super.hit(damage);
         this.lastActionTime = new Date().getTime();
+        this.playHurtSound();
+    }
+
+
+    /**
+     * Plays the hurt sound, but doesn't restart it while it is still running.
+     * hit() is called every 100 ms during a collision, a restart would stutter.
+     * When Pepe dies, the dead sound in startDeadFall() takes over.
+     */
+    playHurtSound() {
+        if (!this.isDead() && this.hurtSound.paused) {
+            this.hurtSound.play();
+        }
     }
 
 
@@ -213,14 +228,15 @@ class Character extends MovableObject {
 
 
     /**
-     * Small jump up, then Pepe falls through the ground.
-     * The flag makes sure the fall interval is started only once.
+     * Small jump up with a scream, then Pepe falls through the ground.
+     * The flag makes sure the fall and the scream are started only once.
      */
     startDeadFall() {
         if (this.deadFallStarted) {
             return;
         }
         this.deadFallStarted = true;
+        playSound(this.deadSound);
         this.speedY = 20;
         this.applyDeadGravity();
     }

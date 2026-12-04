@@ -14,13 +14,12 @@ class StatusBarEndboss extends StatusBar {
 
     /**
      * IMAGES is set only after super(), so the images are loaded here.
-     * The images are flatter than the other bars, so the height is smaller.
+     * Same height as the character's health bar, mirrored to the right edge (720 - 40 - 200).
      */
     constructor() {
         super();
         this.x = 480;
-        this.y = 15;
-        this.height = 53;
+        this.y = 10;
         this.loadImages(this.IMAGES);
         this.setPercentage(100);
     }
