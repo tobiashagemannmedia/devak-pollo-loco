@@ -1,0 +1,91 @@
+/**
+ * Base class for everything that is drawn on the canvas.
+ */
+class DrawableObject {
+    /** Set to true to see the image frame (blue) and the hitbox (red) of characters and enemies. */
+    static SHOW_FRAMES = false;
+
+    x = 120;
+    y = 250;
+    height = 190;
+    width = 100;
+    img;
+    imageCache = {};
+    currentImage = 0;
+
+
+    /**
+     * Loads a single image and shows it right away.
+     * @param {string} path - Path to the image file.
+     */
+    loadImage(path) {
+        this.img = new Image();
+        this.img.src = path;
+    }
+
+
+    /**
+     * Loads several images into the image cache, e.g. for an animation.
+     * @param {string[]} paths - Paths to the image files.
+     */
+    loadImages(paths) {
+        for (const path of paths) {
+            const img = new Image();
+            img.src = path;
+            this.imageCache[path] = img;
+        }
+    }
+
+
+    /**
+     * Draws the current image at the object's position.
+     * @param {CanvasRenderingContext2D} ctx - The 2D context of the canvas.
+     */
+    draw(ctx) {
+        ctx.drawImage(this.img, this.x, this.y, this.width, this.height);
+    }
+
+
+    /**
+     * Draws the image frame and the hitbox for debugging, only if SHOW_FRAMES is true.
+     * @param {CanvasRenderingContext2D} ctx - The 2D context of the canvas.
+     */
+    drawFrame(ctx) {
+        if (!DrawableObject.SHOW_FRAMES || !this.hasFrame()) {
+            return;
+        }
+        this.strokeRect(ctx, 'blue', this.x, this.y, this.width, this.height);
+        this.strokeRect(ctx, 'red',
+            this.x + this.offset.left,
+            this.y + this.offset.top,
+            this.width - this.offset.left - this.offset.right,
+            this.height - this.offset.top - this.offset.bottom
+        );
+    }
+
+
+    /**
+     * @returns {boolean} True for objects whose frame is useful for debugging.
+     */
+    hasFrame() {
+        return this instanceof Character || this instanceof Chicken || this instanceof Endboss;
+    }
+
+
+    /**
+     * Draws the outline of a rectangle.
+     * @param {CanvasRenderingContext2D} ctx - The 2D context of the canvas.
+     * @param {string} color - Stroke color.
+     * @param {number} x - Left edge.
+     * @param {number} y - Top edge.
+     * @param {number} width - Width of the rectangle.
+     * @param {number} height - Height of the rectangle.
+     */
+    strokeRect(ctx, color, x, y, width, height) {
+        ctx.beginPath();
+        ctx.lineWidth = '3';
+        ctx.strokeStyle = color;
+        ctx.rect(x, y, width, height);
+        ctx.stroke();
+    }
+}

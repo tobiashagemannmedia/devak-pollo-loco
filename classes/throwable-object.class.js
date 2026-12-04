@@ -1,5 +1,7 @@
+/**
+ * Bottle thrown by the character. Flies in a flat arc and rotates.
+ */
 class ThrowableObject extends MovableObject {
-
     IMAGES_ROTATION = [
         'assets/img/6_salsa_bottle/bottle_rotation/1_bottle_rotation.png',
         'assets/img/6_salsa_bottle/bottle_rotation/2_bottle_rotation.png',
@@ -7,6 +9,11 @@ class ThrowableObject extends MovableObject {
         'assets/img/6_salsa_bottle/bottle_rotation/4_bottle_rotation.png'
     ];
 
+
+    /**
+     * @param {number} x - Start position, horizontal.
+     * @param {number} y - Start position, vertical.
+     */
     constructor(x, y) {
         super().loadImage('assets/img/6_salsa_bottle/salsa_bottle.png');
         this.loadImages(this.IMAGES_ROTATION);
@@ -17,19 +24,30 @@ class ThrowableObject extends MovableObject {
         this.throw();
     }
 
+
+    /**
+     * Starts the flight: gravity, forward movement and rotation.
+     * The flat arc keeps the bottle at chicken height, so close chickens can be hit too.
+     */
     throw() {
-        // Flat arc keeps the bottle at chicken height, so close chickens can be hit too
         this.speedY = 12;
         this.applyGravity();
         setStoppableInterval(this.moveForward.bind(this), 25);
         setStoppableInterval(this.rotate.bind(this), 80);
     }
 
+
+    /**
+     * Moves the bottle forward. Faster movement makes the throw longer, the arc height stays the same.
+     */
     moveForward() {
-        // Faster forward movement makes the throw longer, the arc height stays the same
         this.x += 20;
     }
 
+
+    /**
+     * Shows the next rotation image.
+     */
     rotate() {
         this.playAnimation(this.IMAGES_ROTATION);
     }

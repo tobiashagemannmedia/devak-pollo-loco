@@ -1,18 +1,22 @@
+/**
+ * Pepe, the playable character. Is controlled by the keyboard or the touch buttons.
+ */
 class Character extends MovableObject {
-
     height = 230;
     y = 80;
     speed = 10;
     bottles = 0;
-    walking_sound = createSound('assets/audio/walking.m4a');
-    jump_sound = createSound('assets/audio/jump.m4a');
+    world;
+    deadFallStarted = false;
+    walkingSound = createSound('assets/audio/walking.m4a');
+    jumpSound = createSound('assets/audio/jump.m4a');
 
     offset = {
         top: 120,
         bottom: 30,
         left: 40,
         right: 30
-    }
+    };
 
     IMAGES_WALKING = [
         'assets/img/2_character_pepe/2_walk/W-21.png',
@@ -42,7 +46,7 @@ class Character extends MovableObject {
         'assets/img/2_character_pepe/5_dead/D-54.png',
         'assets/img/2_character_pepe/5_dead/D-55.png',
         'assets/img/2_character_pepe/5_dead/D-56.png',
-        'assets/img/2_character_pepe/5_dead/D-57.png',
+        'assets/img/2_character_pepe/5_dead/D-57.png'
     ];
 
     IMAGES_HURT = [
@@ -51,10 +55,10 @@ class Character extends MovableObject {
         'assets/img/2_character_pepe/4_hurt/H-43.png'
     ];
 
-    world;
-    currentImage = 0;
-    deadFallStarted = false;
 
+    /**
+     * Loads all images and starts gravity, movement and animation.
+     */
     constructor() {
         super().loadImage('assets/img/2_character_pepe/2_walk/W-21.png');
         this.loadImages(this.IMAGES_WALKING);
@@ -65,11 +69,19 @@ class Character extends MovableObject {
         this.animate();
     }
 
+
+    /**
+     * Starts the intervals for movement (60 fps) and animation (10 fps).
+     */
     animate() {
         setStoppableInterval(this.moveCharacter.bind(this), 1000 / 60);
         setStoppableInterval(this.playCharacterAnimation.bind(this), 100);
     }
 
+
+    /**
+     * Chooses the animation that fits the current state.
+     */
     playCharacterAnimation() {
         if (this.isDead()) {
             this.playAnimation(this.IMAGES_DEAD);
@@ -82,6 +94,7 @@ class Character extends MovableObject {
             this.playAnimation(this.IMAGES_WALKING);
         }
     }
+
 
     /**
      * Small jump up, then Pepe falls through the ground.
@@ -96,53 +109,75 @@ class Character extends MovableObject {
         this.applyDeadGravity();
     }
 
+
+    /**
+     * @returns {boolean} True if the left or right key is pressed.
+     */
     isWalking() {
         return this.world.keyboard.RIGHT || this.world.keyboard.LEFT;
     }
 
+
+    /**
+     * Moves Pepe according to the pressed keys and lets the camera follow him.
+     * A dead character can't walk or jump anymore.
+     */
     moveCharacter() {
-        this.walking_sound.pause();
-        // A dead character can't walk or jump anymore
+        this.walkingSound.pause();
         if (this.isDead()) {
             return;
         }
         this.moveCharacterRight();
         this.moveCharacterLeft();
         this.moveCharacterJump();
-        this.world.camera_x = -this.x + 100;
+        this.world.cameraX = -this.x + 100;
     }
 
+
+    /**
+     * Walks right while the right key is pressed, until the end of the level.
+     */
     moveCharacterRight() {
-        if (this.world.keyboard.RIGHT && this.x < this.world.level.level_end_x) {
+        if (this.world.keyboard.RIGHT && this.x < this.world.level.levelEndX) {
             this.moveRight();
             this.otherDirection = false;
-            this.walking_sound.play();
+            this.walkingSound.play();
         }
     }
 
+
+    /**
+     * Walks left while the left key is pressed, until the start of the level.
+     */
     moveCharacterLeft() {
         if (this.world.keyboard.LEFT && this.x > 0) {
             this.moveLeft();
             this.otherDirection = true;
-            this.walking_sound.play();
+            this.walkingSound.play();
         }
     }
 
+
+    /**
+     * Jumps when space is pressed and Pepe stands on the ground.
+     */
     moveCharacterJump() {
         if (this.world.keyboard.SPACE && !this.isAboveGround()) {
             this.jump();
-            playSound(this.jump_sound);
+            playSound(this.jumpSound);
         }
     }
 
+
     /**
      * Checks if Pepe is in the air and moving down, e.g. landing on an enemy.
-     * A negative speedY means falling, because applyGravity() does y -= speedY.
+     * A negative speedY means falling, because fall() does y -= speedY.
      * @returns {boolean} True if Pepe is falling.
      */
     isFalling() {
         return this.isAboveGround() && this.speedY < 0;
     }
+
 
     /**
      * Small bounce after landing on an enemy.

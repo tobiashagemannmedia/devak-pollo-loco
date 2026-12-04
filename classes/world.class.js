@@ -1,22 +1,28 @@
+/**
+ * The running game: holds the level, the character and the status bars,
+ * checks collisions and draws everything on the canvas.
+ */
 class World {
     level = level1;
     character = new Character();
-    enemies = level1.enemies;
-    clouds = level1.clouds;
-    backgroundobjects = level1.backgroundObjects;
     canvas;
     ctx;
     keyboard;
-    camera_x = 0;
+    cameraX = 0;
     statusBarHealth = new StatusBarHealth();
     statusBarBottles = new StatusBarBottles();
     throwableObjects = [];
     maxBottles = this.level.bottles.length;
     lastThrow = 0;
     throwCooldown = 500;
-    throw_sound = createSound('assets/audio/throw.m4a');
-    ambient_sound = createSound('assets/audio/chicken_ambient.m4a');
+    throwSound = createSound('assets/audio/throw.m4a');
+    ambientSound = createSound('assets/audio/chicken_ambient.m4a');
 
+
+    /**
+     * @param {HTMLCanvasElement} canvas - The canvas the game is drawn on.
+     * @param {Keyboard} keyboard - Holds the currently pressed keys.
+     */
     constructor(canvas, keyboard) {
         this.ctx = canvas.getContext('2d');
         this.canvas = canvas;
@@ -25,40 +31,65 @@ class World {
         this.setWorld();
         this.run();
         this.playAmbientSound();
-    };
-
-    playAmbientSound() {
-        this.ambient_sound.loop = true;
-        this.ambient_sound.volume = 0.2;
-        this.ambient_sound.play();
     }
 
+
+    /**
+     * Plays the chicken background sound in a loop.
+     */
+    playAmbientSound() {
+        this.ambientSound.loop = true;
+        this.ambientSound.volume = 0.2;
+        this.ambientSound.play();
+    }
+
+
+    /**
+     * Gives the character and the boss a reference to this world,
+     * so they can read the keyboard and the character's position.
+     */
     setWorld() {
         this.character.world = this;
-        // The boss needs the world to know where the character is
         for (const enemy of this.level.enemies) {
             if (enemy instanceof Endboss) {
                 enemy.world = this;
             }
         }
-    };
-
-    run() {
-        setStoppableInterval(() => {
-            this.checkCollisions();
-            this.checkCollectBottles();
-        }, 100);
-        // Stomps and bottle hits need a faster check than gravity (40 ms), otherwise
-        // the short window in which the objects overlap can be skipped
-        setStoppableInterval(this.checkStomps.bind(this), 1000 / 60);
-        setStoppableInterval(this.checkBottleHits.bind(this), 1000 / 60);
-        // A short tap on D lasts less than 100 ms, so it needs the fast check too.
-        // The throw cooldown keeps a held key from throwing 60 bottles per second.
-        setStoppableInterval(this.checkThrowObjects.bind(this), 1000 / 60);
     }
+
+
+    /**
+     * Starts the game loop: slow checks every 100 ms, fast checks at 60 fps.
+     */
+    run() {
+        setStoppableInterval(this.runSlowChecks.bind(this), 100);
+        setStoppableInterval(this.runFastChecks.bind(this), 1000 / 60);
+    }
+
+
+    /**
+     * Checks that may run every 100 ms: damage and collecting bottles.
+     */
+    runSlowChecks() {
+        this.checkCollisions();
+        this.checkCollectBottles();
+    }
+
+
+    /**
+     * Checks that need 60 fps. Stomps and bottle hits only overlap for a short time,
+     * and a short tap on D lasts less than 100 ms.
+     */
+    runFastChecks() {
+        this.checkStomps();
+        this.checkBottleHits();
+        this.checkThrowObjects();
+    }
+
 
     /**
      * Throws a bottle if D is pressed, the character has ammo and the cooldown is over.
+     * The cooldown keeps a held key from throwing 60 bottles per second.
      */
     checkThrowObjects() {
         if (!this.keyboard.D || this.character.bottles == 0 || this.isThrowCoolingDown()) {
@@ -69,8 +100,9 @@ class World {
         this.character.bottles--;
         this.lastThrow = new Date().getTime();
         this.updateBottleBar();
-        playSound(this.throw_sound);
+        playSound(this.throwSound);
     }
+
 
     /**
      * @returns {boolean} True if the last throw was less than throwCooldown ms ago.
@@ -78,6 +110,7 @@ class World {
     isThrowCoolingDown() {
         return new Date().getTime() - this.lastThrow < this.throwCooldown;
     }
+
 
     /**
      * Picks up every bottle on the ground the character touches.
@@ -92,10 +125,11 @@ class World {
         if (collected.length == 0) {
             return;
         }
-        this.level.bottles = this.level.bottles.filter(this.isUnusedBottle.bind(null, collected));
+        this.level.bottles = this.level.bottles.filter(this.isNotInList.bind(null, collected));
         this.character.bottles += collected.length;
         this.updateBottleBar();
     }
+
 
     /**
      * Converts the bottle count (0 ... maxBottles) into a percentage for the status bar.
@@ -105,19 +139,23 @@ class World {
         this.statusBarBottles.setPercentage(percentage);
     }
 
+
+    /**
+     * Damages the character for every living enemy he touches.
+     * Landing on a chicken is handled by checkStomps(), so it causes no damage.
+     */
     checkCollisions() {
         for (const enemy of this.level.enemies) {
-            // Dead chickens can't hurt the character anymore
             if (!this.character.isColliding(enemy) || enemy.isDead()) {
                 continue;
             }
-            // Landing on a chicken is handled by checkStomps(), so no damage here
             if (this.isStomping(enemy)) {
                 continue;
             }
             this.hitCharacter(enemy);
         }
     }
+
 
     /**
      * Kills every living chicken the character lands on and lets him bounce.
@@ -131,6 +169,7 @@ class World {
         }
     }
 
+
     /**
      * @param {MovableObject} enemy - The enemy the character is colliding with.
      * @returns {boolean} True if the character is falling onto a chicken.
@@ -138,6 +177,7 @@ class World {
     isStomping(enemy) {
         return enemy instanceof Chicken && this.character.isFalling();
     }
+
 
     /**
      * Damages the character and updates the health bar.
@@ -148,12 +188,13 @@ class World {
         this.statusBarHealth.setPercentage(this.character.energy);
         if (enemy instanceof Chicken) {
             // play() without restart, so the cluck doesn't stutter while colliding
-            enemy.hit_sound.play();
+            enemy.hitSound.play();
         }
     }
 
+
     /**
-     * Kills every living chicken that is hit by a bottle and removes that bottle.
+     * Lets every thrown bottle hit the first living enemy it touches and removes that bottle.
      */
     checkBottleHits() {
         const usedBottles = [];
@@ -166,8 +207,9 @@ class World {
                 }
             }
         }
-        this.throwableObjects = this.throwableObjects.filter(this.isUnusedBottle.bind(null, usedBottles));
+        this.throwableObjects = this.throwableObjects.filter(this.isNotInList.bind(null, usedBottles));
     }
+
 
     /**
      * Chickens die from one bottle, the boss only loses energy.
@@ -181,64 +223,84 @@ class World {
         }
     }
 
-    isUnusedBottle(usedBottles, bottle) {
-        return !usedBottles.includes(bottle);
-    }
 
     /**
-     * @type {object} = Numerical offsets for this instance's coordinates and dimensions,
-     * used for collision check.
+     * Filter helper: keeps only the items that are not in the given list.
+     * @param {Object[]} list - Items that should be removed.
+     * @param {Object} item - The item that is checked.
+     * @returns {boolean} True if the item is not in the list.
      */
-    offset = {
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0
+    isNotInList(list, item) {
+        return !list.includes(item);
     }
 
+
+    /**
+     * Draws one frame and requests the next one.
+     */
     draw() {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.ctx.translate(this.cameraX, 0);
+        this.drawMovingObjects();
+        this.ctx.translate(-this.cameraX, 0);
+        this.drawFixedObjects();
+        requestAnimationFrame(this.draw.bind(this));
+    }
 
-        this.ctx.translate(this.camera_x, 0);
 
+    /**
+     * Draws everything that moves with the camera.
+     */
+    drawMovingObjects() {
         this.addObjectsToMap(this.level.backgroundObjects);
         this.addObjectsToMap(this.level.clouds);
         this.addObjectsToMap(this.level.bottles);
         this.addObjectsToMap(this.level.enemies);
         this.addObjectsToMap(this.throwableObjects);
         this.addToMap(this.character);
+    }
 
-        this.ctx.translate(-this.camera_x, 0);
-        // ------ Space for fixed Objects ------
+
+    /**
+     * Draws everything that stays at the same place on the screen.
+     */
+    drawFixedObjects() {
         this.addToMap(this.statusBarHealth);
         this.addToMap(this.statusBarBottles);
-        this.ctx.translate(this.camera_x, 0);
-
-        this.ctx.translate(-this.camera_x, 0);
-
-        requestAnimationFrame(() => {
-            this.draw();
-        });
     }
 
+
+    /**
+     * Draws several objects.
+     * @param {DrawableObject[]} objects - The objects to draw.
+     */
     addObjectsToMap(objects) {
-        objects.forEach(o => {
-            this.addToMap(o);
-        });
+        for (const object of objects) {
+            this.addToMap(object);
+        }
     }
 
+
+    /**
+     * Draws one object, mirrored if it looks to the left.
+     * @param {DrawableObject} mo - The object to draw.
+     */
     addToMap(mo) {
         if (mo.otherDirection) {
             this.flipImage(mo);
         }
         mo.draw(this.ctx);
         mo.drawFrame(this.ctx);
-
         if (mo.otherDirection) {
             this.flipImageBack(mo);
         }
     }
 
+
+    /**
+     * Mirrors the canvas horizontally, so the object is drawn looking to the left.
+     * @param {DrawableObject} mo - The object to mirror.
+     */
     flipImage(mo) {
         this.ctx.save();
         this.ctx.translate(mo.width, 0);
@@ -246,6 +308,11 @@ class World {
         mo.x = mo.x * -1;
     }
 
+
+    /**
+     * Undoes flipImage().
+     * @param {DrawableObject} mo - The mirrored object.
+     */
     flipImageBack(mo) {
         mo.x = mo.x * -1;
         this.ctx.restore();

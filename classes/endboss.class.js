@@ -1,5 +1,8 @@
+/**
+ * Endboss: waits until the character comes close, then hops towards him.
+ * Dies after 5 bottle hits.
+ */
 class Endboss extends MovableObject {
-
     height = 400;
     width = 250;
     y = 55;
@@ -48,6 +51,10 @@ class Endboss extends MovableObject {
         'assets/img/4_enemie_boss_chicken/5_dead/G26.png'
     ];
 
+
+    /**
+     * Loads all images and starts gravity, movement and animation.
+     */
     constructor() {
         super().loadImage(this.IMAGES_ALERT[0]);
         this.loadImages(this.IMAGES_ALERT);
@@ -59,17 +66,22 @@ class Endboss extends MovableObject {
         this.animate();
     }
 
+
+    /**
+     * Starts the intervals for movement (60 fps) and animation.
+     */
     animate() {
         setStoppableInterval(this.moveEndboss.bind(this), 1000 / 60);
         setStoppableInterval(this.playEndbossAnimation.bind(this), 150);
     }
 
+
     /**
      * Waits until the character comes close, then hops towards him.
      * Moves only while in the air, so it looks like hopping, not walking.
+     * The world is set by World.setWorld(), right after the level is created.
      */
     moveEndboss() {
-        // world is set by World.setWorld(), right after the level is created
         if (this.isDead() || !this.world) {
             return;
         }
@@ -84,6 +96,7 @@ class Endboss extends MovableObject {
         }
     }
 
+
     /**
      * Activates the boss once the character is closer than activationDistance.
      * Once active, it stays active.
@@ -95,32 +108,41 @@ class Endboss extends MovableObject {
         }
     }
 
+
+    /**
+     * Moves one step towards the character.
+     * The images look to the left, so they are mirrored when moving right.
+     */
     moveTowardsCharacter() {
         if (this.world.character.x < this.x) {
             this.moveLeft();
             this.otherDirection = false;
         } else {
             this.moveRight();
-            // The images look to the left, so mirror them when moving right
             this.otherDirection = true;
         }
     }
 
+
+    /**
+     * Starts a small jump.
+     */
     hop() {
         this.speedY = 20;
     }
+
 
     /**
      * A bottle hit takes 20 energy, so the boss dies after 5 hits.
      */
     hitByBottle() {
-        this.energy -= 20;
-        if (this.energy < 0) {
-            this.energy = 0;
-        }
-        this.lastHit = new Date().getTime();
+        this.hit(20);
     }
 
+
+    /**
+     * Chooses the animation that fits the current state.
+     */
     playEndbossAnimation() {
         if (this.isDead()) {
             this.playDeadAnimation();
@@ -132,6 +154,7 @@ class Endboss extends MovableObject {
             this.playAnimation(this.IMAGES_ALERT);
         }
     }
+
 
     /**
      * Shows each dead image once (no loop), then lets the boss fall out of the screen.
@@ -145,6 +168,7 @@ class Endboss extends MovableObject {
             this.startDeadFall();
         }
     }
+
 
     /**
      * applyGravity() stops for dead objects, so a boss killed in the air would hang there.
