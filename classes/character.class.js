@@ -270,6 +270,7 @@ class Character extends MovableObject {
         this.moveCharacterRight();
         this.moveCharacterLeft();
         this.moveCharacterJump();
+        this.updateKnockBack(this.world.level.levelEndX);
         this.updateWalkingSound();
         this.world.cameraX = -this.x + 100;
     }

@@ -220,7 +220,7 @@ class World {
 
 
     /**
-     * Pushes the living character out of the enemy's hitbox, inside the level.
+     * Knocks the living character back, he flies away from the enemy in a small arc.
      * @param {MovableObject} enemy - The enemy that hit the character.
      */
     pushCharacterAwayFrom(enemy) {

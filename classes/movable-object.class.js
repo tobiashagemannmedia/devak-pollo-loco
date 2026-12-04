@@ -9,6 +9,8 @@ class MovableObject extends DrawableObject {
     acceleration = 2.5;
     energy = 100;
     lastHit = 0;
+    /** Sideways speed after a hit in px per frame, slows down until it is 0. */
+    knockBackSpeed = 0;
     /** y position where the object stands on the ground, subclasses can override it. */
     groundY = 185;
 
@@ -97,19 +99,49 @@ class MovableObject extends DrawableObject {
 
 
     /**
-     * Pushes this object with a small jump out of the other object's hitbox,
-     * to the side where its center is. If the level edge blocks that side,
-     * it is pushed to the other side instead, so it never gets stuck inside.
+     * Starts a knockback: the object flies away from the other object in a small arc.
+     * It flies to the side where its center is. At the level edge it flies the other way,
+     * so it never gets stuck between the edge and the other object.
      * @param {MovableObject} other - The object to get away from, e.g. the boss.
      * @param {number} maxX - The highest allowed x position (end of the level).
      */
     pushAwayFrom(other, maxX) {
-        const pushLeft = this.getCenterX() < other.getCenterX();
-        this.x = pushLeft ? this.getXLeftOf(other) : this.getXRightOf(other);
-        if (this.x < 0 || this.x > maxX) {
-            this.x = pushLeft ? this.getXRightOf(other) : this.getXLeftOf(other);
+        let direction = this.getCenterX() < other.getCenterX() ? -1 : 1;
+        if (this.isAtLevelEdge(direction, maxX)) {
+            direction = -direction;
         }
-        this.speedY = 15;
+        this.knockBackSpeed = direction * 16;
+        this.speedY = 18;
+    }
+
+
+    /**
+     * Moves the object by its knockback speed and slows it down by 10 % per frame.
+     * From 16 px per frame this adds up to about 160 px, spread over half a second.
+     * @param {number} maxX - The highest allowed x position (end of the level).
+     */
+    updateKnockBack(maxX) {
+        if (this.knockBackSpeed == 0) {
+            return;
+        }
+        this.x = Math.min(Math.max(this.x + this.knockBackSpeed, 0), maxX);
+        this.knockBackSpeed *= 0.9;
+        if (Math.abs(this.knockBackSpeed) < 0.5) {
+            this.knockBackSpeed = 0;
+        }
+    }
+
+
+    /**
+     * @param {number} direction - -1 for left, 1 for right.
+     * @param {number} maxX - The highest allowed x position (end of the level).
+     * @returns {boolean} True if there is less than 100px of room in that direction.
+     */
+    isAtLevelEdge(direction, maxX) {
+        if (direction < 0) {
+            return this.x < 100;
+        }
+        return this.x > maxX - 100;
     }
 
 
@@ -118,24 +150,6 @@ class MovableObject extends DrawableObject {
      */
     getCenterX() {
         return this.x + this.width / 2;
-    }
-
-
-    /**
-     * @param {MovableObject} other - The object to stand next to.
-     * @returns {number} x position where this hitbox ends 20px left of the other hitbox.
-     */
-    getXLeftOf(other) {
-        return other.x + other.offset.left - this.width + this.offset.right - 20;
-    }
-
-
-    /**
-     * @param {MovableObject} other - The object to stand next to.
-     * @returns {number} x position where this hitbox starts 20px right of the other hitbox.
-     */
-    getXRightOf(other) {
-        return other.x + other.width - other.offset.right - this.offset.left + 20;
     }
 
 
